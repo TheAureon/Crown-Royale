@@ -341,6 +341,19 @@
   body.desk #hubTabs button span{font-size:24px}
   body.desk #title h1{font-size:96px}
   body.desk .tcrown{font-size:120px}
+  /* ---- RNG ---- */
+  #mods{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70%;pointer-events:none}
+  #mods[hidden]{display:none}
+  #mods span{background:rgba(88,28,135,.85);color:#f5d0fe;border:1px solid #c084fc;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+  .wheelCard{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#3b2a5c,#2d3350);border-radius:14px;padding:10px 12px;margin-bottom:6px;font-size:13px;box-shadow:0 0 0 2px #7c3aed55}
+  .wheelCard small{color:var(--muted)}
+  .wmini{width:46px;height:46px;border-radius:50%;border:3px solid #fde68a;animation:spin 6s linear infinite;flex:none}
+  .wheelWrap{position:relative;width:290px;height:290px;margin:14px auto}
+  .wheel{width:290px;height:290px;border-radius:50%;border:6px solid #fde68a;box-shadow:0 0 0 4px #92400e,0 10px 30px rgba(0,0,0,.5);position:relative}
+  .wheel span{position:absolute;left:50%;top:50%;width:80px;margin:-9px 0 0 -40px;text-align:center;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);transform-origin:50% 50%}
+  .wheel .hub{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#1b1f2e;border:4px solid #fde68a;display:flex;align-items:center;justify-content:center;font-size:26px;font-style:normal}
+  .wptr{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:2;font-size:30px;color:#fde047;text-shadow:0 3px 0 #92400e}
+  .critloot{font-size:30px;font-weight:900;color:#ff7a3c;text-shadow:0 0 22px #ff7a3c;animation:tpulse .6s ease-in-out infinite;margin-bottom:8px}
   /* ---- juice ---- */
   #fx2d{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
   #flash{position:absolute;inset:0;opacity:0}
@@ -441,7 +454,7 @@
     <div class="side blue"><div class="crowns blue" id="crB">👑 0</div><div class="nm"><b id="nmB">You</b><small id="lvB"></small></div><span class="av" id="avB">🙂</span></div>
   </div>
   <div id="stage"><canvas id="ov"></canvas><div id="banner"></div><div id="toast"></div><button id="pauseBtn" title="Pause (Esc)">⏸</button><button id="fsBtn" title="Fullscreen (F)">⛶</button>
-    <button id="emoteBtn" title="Emote">💬</button><button id="abilityBtn" hidden><span class="aic">🌟</span><b>2</b><i class="cdov"></i></button><div id="emoteBar" hidden></div><div id="coach" hidden></div></div>
+    <button id="emoteBtn" title="Emote">💬</button><button id="abilityBtn" hidden><span class="aic">🌟</span><b>2</b><i class="cdov"></i></button><div id="emoteBar" hidden></div><div id="coach" hidden></div><div id="mods" hidden></div></div>
   <div id="bottom">
     <div id="hand">
       <div id="nextWrap">Next<div id="next"></div></div>
@@ -534,6 +547,7 @@
         <div id="questBonus" class="quest bonus"></div>
       </section>
       <section id="tab-shop" hidden>
+        <div class="wheelCard" id="wheelCard"></div>
         <h3>Daily deals <small id="shopReset"></small></h3>
         <div class="shopgrid" id="shopDeals"></div>
         <h3>Chests</h3>
@@ -638,7 +652,8 @@ const CARDS = {
              u:{hp:1500, dmg:180, hit:1.1, range:0.9, speed:1.1, radius:0.55, mass:6},
              ability:{name:'Radiant Aegis', kind:'aegis', cost:2, cd:12, dur:3, heal:0.3, allyHeal:200, radius:3, desc:'3s of invulnerability; heals itself 30% and nearby allies'}},
   reaper:   {name:'Shadow Reaper',cost:4, icon:'👻', count:1, desc:'Fast; heals from every hit',
-             u:{hp:1050, dmg:250, hit:1.3, range:0.9, speed:1.6, radius:0.5, mass:5, lifesteal:0.4}},
+             u:{hp:1050, dmg:250, hit:1.3, range:0.9, speed:1.6, radius:0.5, mass:5, lifesteal:0.4, crit:0.25}},
+  wild:     {name:'Wild Card', cost:3, icon:'🎲', type:'wild', desc:'Summons a random troop'},
   // --- expansion ---
   imps:     {name:'Javelin Imps', cost:2, icon:'😈', count:3, desc:'Three ranged imps, hit air',
              u:{hp:130, dmg:70, hit:1.2, range:4.5, speed:1.4, radius:0.32, air:true, proj:'arrow', mass:1}},
@@ -671,7 +686,7 @@ const CARDS = {
   balloon:  {name:'Bomb Balloon', cost:5, icon:'🎈', count:1, desc:'Flies to buildings, drops bombs',
              u:{hp:1100, dmg:600, hit:3.0, range:0.5, speed:1.1, radius:0.7, flying:true, targets:'buildings', splash:1.0, deathDmg:{r:2, dmg:220}, mass:6}},
   berserker:{name:'Whirlwind Berserker', cost:4, icon:'🪓', count:1, desc:'Spins, hitting all around',
-             u:{hp:1200, dmg:150, hit:1.5, range:0.7, speed:1.15, radius:0.5, spin:1.8, mass:5}},
+             u:{hp:1200, dmg:150, hit:1.5, range:0.7, speed:1.15, radius:0.5, spin:1.8, mass:5, crit:0.12}},
   phoenix:  {name:'Phoenix', cost:5, icon:'🐦', count:1, desc:'Reborn from its egg once',
              u:{hp:900, dmg:160, hit:1.3, range:3, speed:1.6, radius:0.55, air:true, flying:true, splash:1.0, proj:'fire', deathSpawn:{key:'phoenixEgg', n:1}, mass:4}},
   phoenixEgg:{name:'Phoenix Egg', cost:0, icon:'🥚', count:1, hidden:true, desc:'',
@@ -683,7 +698,7 @@ const CARDS = {
   wyrmling: {name:'Wyrmling', cost:0, icon:'🔥', count:1, hidden:true, desc:'',
              u:{hp:180, dmg:45, hit:1.2, range:2, speed:1.5, radius:0.3, air:true, flying:true, proj:'fire', mass:1}},
   dancer:   {name:'Blade Dancer', cost:4, icon:'🗡️', count:1, champion:true, desc:'Champion · ability: Whirling Dash',
-             u:{hp:1100, dmg:160, hit:0.9, range:0.8, speed:1.5, radius:0.5, mass:5},
+             u:{hp:1100, dmg:160, hit:0.9, range:0.8, speed:1.5, radius:0.5, mass:5, crit:0.2},
              ability:{name:'Whirling Dash', kind:'dash', cost:1, cd:8, hits:4, dmg:260, radius:5, desc:'Dashes through up to 4 nearby enemies'}},
   matriarch:{name:'Frost Matriarch', cost:4, icon:'👸', count:1, champion:true, desc:'Champion · ability: Glacial Nova',
              u:{hp:900, dmg:140, hit:1.2, range:5, speed:1.0, radius:0.48, air:true, proj:'ice', slowHit:1.5, mass:4},
@@ -704,8 +719,22 @@ function saveJSON(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const profile = loadJSON('cs_profile', {trophies:0, wins:0, losses:0, draws:0, streak:0, best:0, games:0, peak:0});
 profile.peak = Math.max(profile.peak || 0, profile.trophies);
 const settings = loadJSON('cs_settings', {sound:true, music:true, hq:true, arena:'meadow', mode:'classic', layout:'auto'});
+const MODS = [
+  {id:'giants',  name:'Giant Troops',   icon:'🦣', desc:'Troops have +35% HP and look bigger', unitHp:1.35, unitScale:1.22},
+  {id:'glass',   name:'Glass Cannons',  icon:'🔪', desc:'Troops deal +50% damage but have -30% HP', unitDmg:1.5, unitHp:0.7},
+  {id:'haste',   name:'Haste',          icon:'💨', desc:'All troops move 35% faster', speed:1.35},
+  {id:'storm',   name:'Mana Storm',     icon:'💧', desc:'Mana refills 60% faster', regen:1.6},
+  {id:'fragile', name:'Fragile Towers', icon:'🏚️', desc:'All towers have 35% less HP', towerHp:0.65},
+  {id:'spells',  name:'Spell Surge',    icon:'🔮', desc:'Spells deal double damage', spellDmg:2},
+  {id:'lucky',   name:'Lucky Strikes',  icon:'🍀', desc:'Critical hits are 4× as likely', critMul:4},
+  {id:'twins',   name:'Twin Deploy',    icon:'👯', desc:'Every troop card deploys one extra copy', twin:true},
+  {id:'cheap',   name:'Bargain Day',    icon:'🏷️', desc:'All cards cost 1 less mana', cheap:1},
+];
+function rollMods(n){ const out = {list:[]}; for (const m of shuffle(MODS.slice()).slice(0, n)){ out.list.push(m); for (const k in m) if (!['id','name','icon','desc'].includes(k)) out[k] = m[k]; } return out; }
+const MOD = (k, d=1) => (G && G.mods && G.mods[k] != null) ? G.mods[k] : d;
+function cardCost(key){ return Math.max(1, CARDS[key].cost - MOD('cheap', 0)); }
 const MODES = {classic:{name:'Classic', icon:'⚔️', desc:'Standard 3-minute battle'}, rush:{name:'Mana Rush', icon:'⚡', desc:'Double mana all match'}, random:{name:'Random Decks', icon:'🎲', desc:'Both sides get 8 random cards'},
-  triple:{name:'Triple Mana', icon:'🔥', desc:'Triple mana all match', event:true}, sudden:{name:'Sudden Death', icon:'💀', desc:'First crown wins', event:true}};
+  triple:{name:'Triple Mana', icon:'🔥', desc:'Triple mana all match', event:true}, chaos:{name:'Chaos Battle', icon:'🌀', desc:'2 random modifiers, meteors and storms', event:true}, sudden:{name:'Sudden Death', icon:'💀', desc:'First crown wins', event:true}};
 const AUTOPLAY = /autoplay/.test(location.search); // AI vs AI (for testing)
 
 function loadDeck(){
@@ -726,9 +755,9 @@ function mkTower(team, kind, x, y){
   const tm = 1 + 0.07*(((G && G.kingLv) ? G.kingLv[team] : 1) - 1);
   const tk = (!king && G && G.towerTroop) ? G.towerTroop[team] : 'archer';
   const TT = (typeof TOWER_TROOPS !== 'undefined' && TOWER_TROOPS[tk]) || {hp:1, dmg:56, hit:0.8, proj:'arrow', splash:0};
-  const thp = Math.round((king ? 3000 : 1600*TT.hp)*tm);
+  const thp = Math.round((king ? 3000 : 1600*TT.hp)*tm*MOD('towerHp'));
   return { id:nid++, team, isTower:true, isBuilding:true, kind, x, y, troop:tk,
-    hp: thp, maxHp: thp, dmg: (king?78:TT.dmg)*tm, hit: king?1.0:TT.hit, splash: king?0:(TT.splash||0),
+    hp: thp, maxHp: thp, crit:0.05, dmg: (king?78:TT.dmg)*tm, hit: king?1.0:TT.hit, splash: king?0:(TT.splash||0),
     range: king?7:7.5, radius: king?1.6:1.3, air:true, proj: king?'arrow':TT.proj, speed:0, mass:999,
     active:!king, cd:0, target:null, retarget:0, stun:0, deploy:0, flash:0, icon: king?'👑':'' };
 }
@@ -743,7 +772,8 @@ function newGame(){
   const myDeck = cfg.deck || ((AUTOPLAY || mode === 'random') ? shuffle(ALL_KEYS.slice()).slice(0,8) : playerDeck.slice());
   G = {
     ctx:cfg, myDeck, cardUse:{}, towerTroop: AUTOPLAY ? ['archer','archer'] : [SV.troop || 'archer', aiTroopPick()],
-    zones:[], mode, stats:[{played:0, mana:0, towerDmg:0, kills:0, spells:0}, {played:0, mana:0, towerDmg:0, kills:0, spells:0}], emotes:[],
+    zones:[], pickups:[], hazards:[], loot:{gold:0, gems:0}, mods: mode === 'chaos' ? rollMods(2) : {list:[]}, evT: mode === 'chaos' ? 14 : 30 + Math.random()*15,
+    mode, stats:[{played:0, mana:0, towerDmg:0, kills:0, spells:0}, {played:0, mana:0, towerDmg:0, kills:0, spells:0}], emotes:[],
     ...(AUTOPLAY ? {} : (cfg.levels || battleLevels())),
     t: 0, over:false, overtime:false, ents:[], projs:[], fx:[],
     mana: mode==='rush' ? [7,7] : [5,5], crowns:[0,0], hands:[mkHand(myDeck), mkHand(aiDeck)],
@@ -757,14 +787,14 @@ function newGame(){
 function mkUnit(team, key, x, y, lvl){
   const c = CARDS[key], u = c.u;
   const L = lvl || (G && G.lv ? (G.lv[team][key] || 1) : 1), m = lvMult(L);
-  const hp = Math.round(u.hp*m);
-  return { id:nid++, team, key, icon:c.icon, x, y, hp, maxHp:hp, dmg:u.dmg*m, hit:u.hit, range:u.range, level:L,
+  const hp = Math.round(u.hp*m*(c.type === 'building' ? 1 : MOD('unitHp')));
+  return { id:nid++, team, key, icon:c.icon, x, y, hp, maxHp:hp, dmg:u.dmg*m*(c.type === 'building' ? 1 : MOD('unitDmg')), hit:u.hit, range:u.range, level:L, crit:u.crit ?? 0.08,
     ability:c.ability||null, abilityCd:0, invuln:0, slow:0, slowHit:u.slowHit||0,
     kamikaze:!!u.kamikaze, knockback:u.knockback||0, charge:!!u.charge, chargeT:0, charged:false, minRange:u.minRange||0,
     spawn:u.spawn||null, spawnT:0, spin:u.spin||0, deathDmg:u.deathDmg ? {r:u.deathDmg.r, dmg:u.deathDmg.dmg*m} : null,
     hatch:u.hatch||null, hatchT:0, inert:!!u.hatch,
     chain:u.chain||0, lifesteal:u.lifesteal||0, deathSpawn:u.deathSpawn||null,
-    speed:u.speed, radius:u.radius, mass:u.mass, air:!!u.air, flying:!!u.flying, targets:u.targets||'any',
+    speed:u.speed*MOD('speed'), radius:u.radius, mass:u.mass, air:!!u.air, flying:!!u.flying, targets:u.targets||'any',
     splash:u.splash||0, proj:u.proj||null, isBuilding:c.type==='building', life:u.lifetime||0,
     heal:u.heal ? Object.assign({}, u.heal, {amt:u.heal.amt*m}) : null, healCd:1, beam:!!u.beam, ramp:0, rampTarget:null, ice:false,
     cd:0, deploy:1, target:null, retarget:0, stun:0, flash:0, face:team===0?-1:1 };
@@ -821,20 +851,28 @@ function canDeploy(team, key, x, y){
 
 function playCard(team, idx, x, y){
   const h = G.hands[team], key = h.hand[idx], c = CARDS[key];
-  if (!key || G.mana[team] < c.cost) return 'mana';
+  const cost = cardCost(key);
+  if (!key || G.mana[team] < cost) return 'mana';
   if (!canDeploy(team, key, x, y)) return 'zone';
   if (c.champion && G.ents.some(e=>e.team===team && e.key===key)) return 'champ';
-  G.mana[team] -= c.cost;
+  G.mana[team] -= cost;
   if (team === 0) G.cardUse[key] = (G.cardUse[key] || 0) + 1;
-  G.stats[team].played++; G.stats[team].mana += c.cost; if (c.type === 'spell') G.stats[team].spells++;
+  G.stats[team].played++; G.stats[team].mana += cost; if (c.type === 'spell') G.stats[team].spells++;
   h.hand[idx] = h.queue.shift(); h.queue.push(key);
+  let spawnKey = key, spawnLvl = null;
+  if (c.type === 'wild'){
+    spawnKey = pick(ALL_KEYS.filter(k => CARDS[k].type === 'troop' && !CARDS[k].champion));
+    spawnLvl = (G.lv && G.lv[team][key]) || 1;
+    emit('wild', x, y, {team, key:spawnKey});
+  }
   if (c.type === 'spell') castSpell(team, key, x, y);
   else {
-    const n = c.count;
+    const sc = CARDS[spawnKey];
+    const n = sc.count + (MOD('twin', false) && sc.type === 'troop' ? 1 : 0);
     for (let i=0;i<n;i++){
       let ox=0, oy=0;
       if (n>1){ const a = i/n*Math.PI*2 + (team?0:Math.PI); const r = n>4?1.0:0.7; ox=Math.cos(a)*r; oy=Math.sin(a)*r; }
-      const u = mkUnit(team, key, clamp(x+ox,0.4,W-0.4), clamp(y+oy,0.4,H-0.4));
+      const u = mkUnit(team, spawnKey, clamp(x+ox,0.4,W-0.4), clamp(y+oy,0.4,H-0.4), spawnLvl);
       G.ents.push(u);
     }
     G.fx.push({type:'ring', x, y, r:1.2, t:0, max:0.4, color: team?'#fca5a5':'#93c5fd'});
@@ -852,7 +890,7 @@ function castSpell(team, key, x, y){
   } else applySpell(team, key, x, y);
 }
 function applySpell(team, key, x, y){
-  const s0 = CARDS[key].spell, dm = lvMult((G.lv && G.lv[team][key]) || 1);
+  const s0 = CARDS[key].spell, dm = lvMult((G.lv && G.lv[team][key]) || 1) * MOD('spellDmg');
   const s = Object.assign({}, s0, {dmg: s0.dmg*dm});
   if (s.heal){
     for (const o of G.ents){
@@ -915,12 +953,12 @@ function useAbility(team){
   emit('aegis', e.x, e.y, {team});
   return true;
 }
-function hurt(o, dmg){
+function hurt(o, dmg, crit){
   if (o.invuln > 0) return;
   if (o.isTower && G.stats) G.stats[1-o.team].towerDmg += Math.min(dmg, Math.max(0, o.hp));
   o.hp -= dmg; o.flash = 0.12;
   if (o.isTower && o.kind==='king') wakeKing(o);
-  if (dmg >= 1) G.fx.push({type:'num', x:o.x + (Math.random()-.5)*1.2, y:o.y - (o.radius||0.5) + (Math.random()-.5)*0.8, t:0, max:dmg >= 300 ? 0.95 : 0.75, text:String(Math.round(dmg)), mag:dmg, dx:(Math.random()-.5)*0.9});
+  if (dmg >= 1) G.fx.push({type:'num', x:o.x + (Math.random()-.5)*1.2, y:o.y - (o.radius||0.5) + (Math.random()-.5)*0.8, t:0, max:crit || dmg >= 300 ? 0.95 : 0.75, text:String(Math.round(dmg)), mag:dmg, crit:!!crit, dx:(Math.random()-.5)*0.9});
   if (o.isTower && o.team === 0 && dmg >= 50 && !G.demo && typeof dangerPulse === 'function') dangerPulse();
 }
 function wakeKing(k){
@@ -929,11 +967,11 @@ function wakeKing(k){
   emit('kingwake', k.x, k.y, {team:k.team});
 }
 
-function splashAt(team, x, y, r, dmg, hitsAir){
+function splashAt(team, x, y, r, dmg, hitsAir, crit){
   for (const o of G.ents){
     if (o.team===team || o.hp<=0) continue;
     if (o.flying && !hitsAir) continue;
-    if (dist(o,{x,y}) <= r + (o.radius||0)*0.5) hurt(o, dmg);
+    if (dist(o,{x,y}) <= r + (o.radius||0)*0.5) hurt(o, dmg, crit);
   }
 }
 
@@ -970,16 +1008,18 @@ function attack(e, t){
     emit('beam', t.x, t.y, {ramp:e.ramp});
     return;
   }
-  const mult = e.charged ? 2 : 1;
+  const crit = Math.random() < (e.crit || 0)*MOD('critMul');
+  const mult = (e.charged ? 2 : 1) * (crit ? 1.75 : 1);
+  if (crit) emit('crit', t.x, t.y, {flying:t.flying, tower:!!t.isTower});
   if (e.charged){ e.charged = false; e.chargeT = 0; emit('chargehit', t.x, t.y, {}); }
   if (e.proj){
     emit('shoot', e.x, e.y, {kind:e.proj, tower:!!e.isTower, team:e.team});
-    G.projs.push({x:e.x, y:e.y - (e.flying?0.4:0), target:t, tx:t.x, ty:t.y, speed:PROJ_SPEED[e.proj], dmg:e.dmg*mult, chain:e.chain, slowHit:e.slowHit,
+    G.projs.push({x:e.x, y:e.y - (e.flying?0.4:0), target:t, tx:t.x, ty:t.y, speed:PROJ_SPEED[e.proj], dmg:e.dmg*mult, crit, chain:e.chain, slowHit:e.slowHit,
       splash:e.splash, team:e.team, air:e.air, kind:e.proj,
       h0: e.isTower ? (e.kind==='king'?3.6:3.0) : e.flying ? 1.8 : e.isBuilding ? 0.75 : 0.8});
   } else {
-    if (e.spin){ splashAt(e.team, e.x, e.y, e.spin + e.radius, e.dmg*mult, e.air); emit('spin', e.x, e.y, {r:e.spin}); }
-    else if (e.splash) splashAt(e.team, t.x, t.y, e.splash, e.dmg*mult, e.air); else hurt(t, e.dmg*mult);
+    if (e.spin){ splashAt(e.team, e.x, e.y, e.spin + e.radius, e.dmg*mult, e.air, crit); emit('spin', e.x, e.y, {r:e.spin}); }
+    else if (e.splash) splashAt(e.team, t.x, t.y, e.splash, e.dmg*mult, e.air, crit); else hurt(t, e.dmg*mult, crit);
     if (e.knockback && !t.isTower && !t.isBuilding && t.speed > 0 && (t.mass||1) < 10){
       const d = dist(e,t) || 1; t.x += (t.x-e.x)/d*e.knockback; t.y += (t.y-e.y)/d*e.knockback; t.stun = Math.max(t.stun, 0.25);
     }
@@ -1108,8 +1148,8 @@ function updateProjectiles(dt){
     if (d <= step){
       p.done = true;
       if (p.kind === 'spellball') applySpell(p.team, p.spellKey, p.tx, p.ty);
-      else if (p.splash){ splashAt(p.team, p.tx, p.ty, p.splash, p.dmg, p.air); G.fx.push({type:'blast', x:p.tx, y:p.ty, r:p.splash, t:0, max:0.3, color:'#fdba74'}); emit('impact', p.tx, p.ty, {r:p.splash, kind:p.kind, h: p.target && p.target.flying ? 1.8 : 0.3}); }
-      else if (p.target && p.target.hp > 0){ hurt(p.target, p.dmg); if (p.chain) chainZap(p.team, p.target, p.dmg*0.75, p.chain, p.air); if (p.slowHit && !p.target.isTower) p.target.slow = Math.max(p.target.slow||0, p.slowHit); emit('phit', p.tx, p.ty, {kind:p.kind, h: p.target.isTower ? 1.8 : p.target.flying ? 1.8 : 0.6}); }
+      else if (p.splash){ splashAt(p.team, p.tx, p.ty, p.splash, p.dmg, p.air, p.crit); G.fx.push({type:'blast', x:p.tx, y:p.ty, r:p.splash, t:0, max:0.3, color:'#fdba74'}); emit('impact', p.tx, p.ty, {r:p.splash, kind:p.kind, h: p.target && p.target.flying ? 1.8 : 0.3}); }
+      else if (p.target && p.target.hp > 0){ hurt(p.target, p.dmg, p.crit); if (p.chain) chainZap(p.team, p.target, p.dmg*0.75, p.chain, p.air); if (p.slowHit && !p.target.isTower) p.target.slow = Math.max(p.target.slow||0, p.slowHit); emit('phit', p.tx, p.ty, {kind:p.kind, h: p.target.isTower ? 1.8 : p.target.flying ? 1.8 : 0.6}); }
     } else { p.x += dx/d*step; p.y += dy/d*step; }
   }
   G.projs = G.projs.filter(p=>!p.done);
@@ -1128,6 +1168,41 @@ function chainZap(team, from, dmg, n, air){
     hurt(best, dmg); hit.add(best); cur = best;
   }
   emit('chain', from.x, from.y, {});
+}
+function arenaEvents(dt){
+  G.evT -= dt;
+  if (G.evT <= 0){
+    const chaos = G.mode === 'chaos';
+    G.evT = chaos ? 11 + Math.random()*7 : 32 + Math.random()*20;
+    const kinds = chaos ? ['crystal','treasure','meteor','meteor','storm','bloom'] : ['crystal','crystal','treasure'];
+    const kind = pick(kinds);
+    const spot = () => ({x: 2.5 + Math.random()*13, y: Math.random() < 0.5 ? 12.2 + Math.random()*2.2 : 17.6 + Math.random()*2.2});
+    if (kind === 'crystal' || kind === 'treasure'){ const p = spot(); G.pickups.push({kind, x:p.x, y:p.y, t:16}); emit('pickupSpawn', p.x, p.y, {kind}); }
+    else if (kind === 'meteor'){ const p = {x:2 + Math.random()*14, y:4 + Math.random()*24}; G.hazards.push({kind, x:p.x, y:p.y, r:2.2, t:2.2, max:2.2, dmg:330}); emit('hazardWarn', p.x, p.y, {kind}); }
+    else if (kind === 'storm'){ for (let i=0;i<3;i++){ const p = {x:2 + Math.random()*14, y:5 + Math.random()*22}; G.hazards.push({kind:'bolt', x:p.x, y:p.y, r:1.5, t:1.2 + i*0.7, max:1.2 + i*0.7, dmg:210}); } emit('hazardWarn', 9, 16, {kind}); }
+    else if (kind === 'bloom'){ const p = spot(); G.zones.push({team:-1, key:'bloom', heal:70, x:p.x, y:p.y, r:2.2, t:7, max:7, tick:0, tower:0}); emit('bloom', p.x, p.y, {}); }
+  }
+  for (const p of G.pickups){
+    p.t -= dt;
+    for (const o of G.ents){
+      if (o.isTower || o.isBuilding || o.hp <= 0 || o.deploy > 0 || dist(o, p) > 0.9 + (o.radius||0)) continue;
+      p.taken = o.team;
+      if (p.kind === 'crystal'){ G.mana[o.team] = Math.min(MAX_MANA, G.mana[o.team] + 2); }
+      else if (o.team === 0){ const g = 20 + Math.floor(Math.random()*40), gm = Math.random() < 0.35 ? 2 + Math.floor(Math.random()*4) : 0; G.loot.gold += g; G.loot.gems += gm; p.got = {g, gm}; }
+      emit('pickup', p.x, p.y, {kind:p.kind, team:o.team, got:p.got});
+      break;
+    }
+  }
+  G.pickups = G.pickups.filter(p => p.t > 0 && p.taken == null);
+  for (const h of G.hazards){
+    h.t -= dt;
+    if (h.t <= 0 && !h.done){
+      h.done = true;
+      for (const o of G.ents) if (o.hp > 0 && dist(o, h) <= h.r + (o.radius||0)*0.5) hurt(o, h.dmg*(o.isTower ? 0.25 : 1));
+      emit(h.kind === 'meteor' ? 'meteor' : 'bolt', h.x, h.y, {r:h.r});
+    }
+  }
+  G.hazards = G.hazards.filter(h => !h.done);
 }
 function processDeaths(){
   let ending = false;
@@ -1189,16 +1264,18 @@ function step(dt){
   const mult = manaMult();
   for (let t=0;t<2;t++){
     const bonus = (t===1 && !AUTOPLAY) ? [0.85,1,1.12][difficulty] : 1;
-    G.mana[t] = Math.min(MAX_MANA, G.mana[t] + REGEN*mult*bonus*dt);
+    G.mana[t] = Math.min(MAX_MANA, G.mana[t] + REGEN*mult*bonus*MOD('regen')*dt);
   }
   for (const e of G.ents) updateEntity(e, dt);
   separate();
   updateProjectiles(dt);
+  arenaEvents(dt);
   for (const z of G.zones){
     z.t -= dt; z.tick -= dt;
     if (z.tick <= 0){
       z.tick = 0.5;
       for (const o of G.ents){
+        if (z.heal){ if (!o.isTower && o.hp > 0 && dist(o, z) <= z.r && o.hp < o.maxHp){ const a = Math.min(o.maxHp - o.hp, z.heal*0.5); o.hp += a; G.fx.push({type:'num', x:o.x, y:o.y - (o.radius||0.5), t:0, max:0.6, text:'+'+Math.round(a), color:'#4ade80'}); } continue; }
         if (o.team === z.team || o.hp <= 0 || dist(o, z) > z.r + (o.radius||0)*0.5) continue;
         hurt(o, z.dps*0.5*(o.isTower ? z.tower : 1));
         if (z.slow && !o.isTower) o.slow = Math.max(o.slow||0, 0.6);
@@ -1223,7 +1300,7 @@ function aiThink(team){
   const fy = y => team===1 ? y : H - y;
   const reaction = AUTOPLAY ? 0.7 : G.tut ? 2.4 : [1.6, 0.9, 0.5][difficulty];
   const h = G.hands[team], mana = G.mana[team];
-  const afford = h.hand.map((k,i)=>({k,i,c:CARDS[k]})).filter(o=>o.c.cost <= mana);
+  const afford = h.hand.map((k,i)=>({k,i,c:CARDS[k]})).filter(o=>cardCost(o.k) <= mana);
   const enemies = G.ents.filter(e=>e.team!==team && !e.isTower);
   const mine = G.ents.filter(e=>e.team===team && !e.isTower);
   const myTowers = G.ents.filter(e=>e.team===team && e.isTower);
@@ -1268,7 +1345,7 @@ function aiThink(team){
     // troop / building counter
     let best=null, bs=-1;
     for (const o of afford){
-      if (o.c.type==='spell') continue;
+      if (o.c.type==='spell' || !o.c.u) continue;
       const u = o.c.u;
       if (th.flying && !u.air) continue;
       let s = 1;
@@ -1410,7 +1487,7 @@ const tor  = (r,t,arc=Math.PI*2, s=16) => geo(`tor${r}_${t}_${arc}_${s}`, ()=>ne
 const rockG = d => geo('rock'+d, ()=>new THREE.DodecahedronGeometry(0.5, d));
 
 const UNIT_SCALE = {watchtower:1, mortar:1, sprites:1.4, gargoyles:1.5, balloon:1.35, wyrm:1.35, wyrmling:1.5, lancer:1.4, phoenix:1.5, phoenixEgg:1.3, imps:1.6, shieldwall:1.7, paladin:1.8, golem:1.3, bull:1.45, drake:1.45, cannon:1, spire:1, treant:1.3, sapling:1.5};
-const unitScale = e => UNIT_SCALE[e.key] ?? 1.7;
+const unitScale = e => (UNIT_SCALE[e.key] ?? 1.7) * (e.isBuilding ? 1 : MOD('unitScale'));
 const TEAM_HEX = [0x2f7de1, 0xe0413c], TEAM_LIGHT = [0x8cc4ff, 0xffa3a0], TEAM_DARK = [0x1b4d9c, 0x8f1d1d], GOLD = 0xf2c230;
 
 // ---- textures ----
@@ -2694,7 +2771,7 @@ function sync3D(dt){
   }
   // effects
   for (const f of G.fx){
-    if (f.type === 'num' || f.type === 'chain' || f.type === 'dash') continue;
+    if (f.type === 'num' || f.type === 'chain' || f.type === 'dash' || f.type === 'strike') continue;
     let fv = fxViews.get(f);
     if (!fv){
       let m;
@@ -2715,15 +2792,58 @@ function sync3D(dt){
     else if (f.type === 'poof'){ m.scale.setScalar(f.r*(0.5+k)); m.position.y = 0.5 + k; m.material.opacity = 0.7*(1-k); }
     else if (f.type === 'slash'){ m.scale.setScalar(0.18+k*0.2); m.position.y = 0.7; m.material.opacity = 1-k; }
   }
+  for (const pk of G.pickups){
+    let pv = fxViews.get(pk);
+    if (!pv){
+      let m;
+      if (pk.kind === 'crystal'){
+        m = new THREE.Mesh(geo('octa', ()=>new THREE.OctahedronGeometry(0.3, 0)), M(0xf9a8d4, {emissive:0xec4899, emissiveIntensity:2, roughness:0.15}));
+        m.scale.set(1.2, 1.8, 1.2);
+        const beam = new THREE.Mesh(geo('pbeam', ()=>new THREE.CylinderGeometry(0.25, 0.4, 6, 12, 1, true)), new THREE.MeshBasicMaterial({color:0xf472b6, transparent:true, opacity:0.22, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}));
+        beam.position.y = 1.4; beam.scale.set(1/1.2, 1/1.8, 1/1.2); m.add(beam);
+      } else {
+        m = new THREE.Mesh(box(0.7, 0.4, 0.5), M(0xb7791f, {roughness:0.6}));
+        const lid = new THREE.Mesh(box(0.74, 0.18, 0.54), M(0xf2c230, {metalness:0.7, roughness:0.3})); lid.position.y = 0.28; m.add(lid);
+        const lk = new THREE.Mesh(box(0.12, 0.14, 0.04), M(0xfde68a, {emissive:0xf59e0b, emissiveIntensity:1})); lk.position.set(0, 0.12, 0.27); m.add(lk);
+        const beam = new THREE.Mesh(geo('pbeam', ()=>new THREE.CylinderGeometry(0.25, 0.4, 6, 12, 1, true)), new THREE.MeshBasicMaterial({color:0xfacc15, transparent:true, opacity:0.22, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}));
+        beam.position.y = 2.8; m.add(beam);
+      }
+      m.castShadow = true; dyn.add(m); pv = {m}; fxViews.set(pk, pv);
+    }
+    keepP.add(pv.m);
+    pv.m.position.set(wx(pk.x), 0.6 + Math.sin(now*3 + pk.x)*0.15, wz(pk.y)); pv.m.rotation.y = now*1.5;
+    if (pk.t < 4) pv.m.visible = Math.sin(now*20) > -0.3;
+    if (Math.random() < 0.25) burst(pk.x, 0.4, pk.y, 1, {color: pk.kind === 'crystal' ? [0xf9a8d4, 0xffffff] : [0xfde047, 0xffffff], glow:true, speed:0.6, up:1.5, gravity:-0.5, life:0.7, size:0.06});
+  }
+  for (const h of G.hazards){
+    let hv = fxViews.get(h);
+    if (!hv){
+      const m = new THREE.Mesh(geo('hring', ()=>new THREE.RingGeometry(0.9, 1, 40)), new THREE.MeshBasicMaterial({color: h.kind === 'meteor' ? 0xef4444 : 0xfacc15, transparent:true, opacity:0.7, depthWrite:false, side:THREE.DoubleSide}));
+      m.rotation.x = -Math.PI/2; m.scale.setScalar(h.r);
+      const fill = new THREE.Mesh(geo('hfill', ()=>new THREE.CircleGeometry(1, 40)), new THREE.MeshBasicMaterial({color: h.kind === 'meteor' ? 0xef4444 : 0xfacc15, transparent:true, opacity:0.15, depthWrite:false, side:THREE.DoubleSide}));
+      m.add(fill);
+      if (h.kind === 'meteor'){
+        const rock = new THREE.Mesh(geo('ico1', ()=>new THREE.IcosahedronGeometry(0.6, 1)), M(0x3a2a24, {emissive:0xff4500, emissiveIntensity:1.6}));
+        rock.rotation.x = Math.PI/2; m.add(rock); hv = {m, rock};
+      } else hv = {m};
+      m.position.set(wx(h.x), 0.12, wz(h.y)); dyn.add(m); fxViews.set(h, hv);
+    }
+    keepP.add(hv.m);
+    const k = 1 - Math.max(0, h.t)/h.max;
+    hv.m.material.opacity = 0.45 + 0.4*Math.abs(Math.sin(now*(6 + k*14)));
+    hv.m.children[0].scale.setScalar(k);
+    if (hv.rock){ const hgt = Math.max(0, h.t)*7; hv.rock.position.set(-hgt*0.35, -hgt*0.2, hgt/h.r); hv.rock.scale.setScalar(1/h.r);
+      if (Math.random() < 0.8) burst(h.x - hgt*0.35*h.r/h.r, 0.12 + hgt, h.y + hgt*0.2, 1, {color:[0xff8a1f, 0xffc93f, 0x57534e], glow:true, speed:0.3, up:0.3, gravity:-0.3, life:0.5, size:0.35, grow:true}); }
+  }
   for (const z of G.zones){
     let zv = fxViews.get(z);
     if (!zv){
-      const m = new THREE.Mesh(geo('zone', ()=>new THREE.CylinderGeometry(1, 1, 0.8, 32, 1, true)), new THREE.MeshBasicMaterial({color:0x84cc16, transparent:true, opacity:0.3, side:THREE.DoubleSide, depthWrite:false}));
+      const m = new THREE.Mesh(geo('zone', ()=>new THREE.CylinderGeometry(1, 1, 0.8, 32, 1, true)), new THREE.MeshBasicMaterial({color:z.heal ? 0xf9a8d4 : 0x84cc16, transparent:true, opacity:0.3, side:THREE.DoubleSide, depthWrite:false}));
       m.position.set(wx(z.x), 0.4, wz(z.y)); m.scale.set(z.r, 1, z.r); dyn.add(m); zv = {m}; fxViews.set(z, zv);
     }
     keepP.add(zv.m);
     zv.m.material.opacity = 0.28 * Math.min(1, z.t) + Math.sin(now*6)*0.03;
-    if (Math.random() < 0.5) burst(z.x + (Math.random()-.5)*z.r*1.4, 0.2, z.y + (Math.random()-.5)*z.r*1.4, 1, {color:[0x84cc16, 0x4d7c0f, 0xa3e635], glow:true, speed:0.2, up:0.6, gravity:-0.3, life:0.9, size:0.25, grow:true});
+    if (Math.random() < 0.5) burst(z.x + (Math.random()-.5)*z.r*1.4, 0.2, z.y + (Math.random()-.5)*z.r*1.4, 1, {color: z.heal ? [0xf9a8d4, 0x86efac, 0xffffff] : [0x84cc16, 0x4d7c0f, 0xa3e635], glow:true, speed:0.2, up:0.6, gravity:-0.3, life:0.9, size:0.25, grow:true});
   }
   // drop finished projectile / fx meshes
   for (let i = dyn.children.length-1; i >= 0; i--){
@@ -2833,6 +2953,17 @@ function drawOverlay(){
     }
   }
   for (const f of G.fx){
+    if (f.type !== 'strike') continue;
+    const [ax, ay] = project(f.x, 14, f.y), [bx, by] = project(f.x, 0, f.y), k = f.t/f.max;
+    octx.globalAlpha = 1 - k; octx.lineCap = 'round';
+    for (const [w, c] of [[14, 'rgba(250,204,21,.35)'], [4, '#fffbe6']]){
+      octx.strokeStyle = c; octx.lineWidth = w; octx.beginPath(); octx.moveTo(ax, ay);
+      for (let i=1;i<9;i++){ const t = i/9; octx.lineTo(ax + (bx-ax)*t + (Math.random()-.5)*26, ay + (by-ay)*t); }
+      octx.lineTo(bx, by); octx.stroke();
+    }
+    octx.globalAlpha = 1;
+  }
+  for (const f of G.fx){
     if (f.type !== 'dash') continue;
     const k = f.t/f.max; octx.globalAlpha = 1 - k; octx.lineCap = 'round'; octx.lineJoin = 'round';
     for (const [w, c] of [[10, 'rgba(250,204,21,.35)'], [3, '#fffbe6']]){
@@ -2860,7 +2991,8 @@ function drawOverlay(){
     const [sx, sy] = project(f.x + (f.dx||0)*k, 1.6 + k*1.5 - k*k*0.5, f.y);
     const size = Math.max(10, pxPerTile(f.x,0,f.y)*(0.36 + Math.min(0.42, mag/1100))) * pop;
     octx.globalAlpha = k > 0.6 ? (1-k)/0.4 : 1;
-    otext(f.text + (big ? '!' : ''), sx, sy, size, f.color || (big ? '#ffd23f' : mag >= 150 ? '#fff3c4' : '#fff'), '900');
+    if (f.crit) otext('CRIT ' + f.text + '!', sx, sy, size*1.15, '#ff7a3c', '900');
+    else otext(f.text + (big ? '!' : ''), sx, sy, size, f.color || (big ? '#ffd23f' : mag >= 150 ? '#fff3c4' : '#fff'), '900');
     octx.globalAlpha = 1;
   }
 }
@@ -2875,14 +3007,14 @@ function render(){
   updateZone(selKey);
   sync3D(dt);
   if (selKey && pointer.over){
-    const c = CARDS[selKey], ok = canDeploy(0, selKey, pointer.x, pointer.y) && G.mana[0] >= c.cost;
+    const c = CARDS[selKey], ok = canDeploy(0, selKey, pointer.x, pointer.y) && G.mana[0] >= cardCost(selKey);
     ghost.visible = true; ghost.position.set(wx(pointer.x), 0, wz(pointer.y));
-    const r = c.type==='spell' ? c.spell.radius : c.u.radius + (c.count > 1 ? 0.6 : 0.1);
+    const r = c.type==='spell' ? c.spell.radius : c.u ? c.u.radius + (c.count > 1 ? 0.6 : 0.1) : 0.7;
     ghostDisc.scale.set(r, 1, r);
     ghostDisc.material.color.setHex(c.type==='spell' ? (ok?0xffffff:0xef4444) : (ok?0x3b82f6:0xb91c1c));
     ghostPillar.visible = c.type !== 'spell';
     ghostPillar.scale.set(r*0.9, 1.4, r*0.9); ghostPillar.position.y = 0.7;
-    const ranged = c.type !== 'spell' && (c.u.range >= 2);
+    const ranged = c.type !== 'spell' && c.u && (c.u.range >= 2);
     ghostRange.visible = ranged; if (ranged) ghostRange.scale.setScalar(c.u.range + c.u.radius);
   } else ghost.visible = false;
   updateParticles(dt);
@@ -3102,6 +3234,28 @@ function emitInner(type, x, y, o){
     case 'overtime': if (!G.demo) music('overtime'); banner('Overtime!', '#facc15'); toast('Sudden death: next crown wins'); sfx('horn'); break;
     case 'tiebreaker': banner('Tiebreaker!', '#facc15'); toast('All towers take damage!'); sfx('horn'); shake = Math.max(shake, 0.3); break;
     case 'chain': sfx('zap', 0.6, 0.1); break;
+    case 'crit': burst(x, o.tower ? 1.8 : o.flying ? 1.9 : 0.7, y, 8, {color:[0xff7a3c, 0xffd23f, 0xffffff], glow:true, speed:3.2, up:2.5, gravity:6, life:0.35, size:0.08}); sfx('bighit', 0.8, 0.06); hitStop(0.02); break;
+    case 'wild':
+      burst(x, 1, y, 30, {color:[0xef4444, 0xfacc15, 0x4ade80, 0x60a5fa, 0xc084fc], glow:true, speed:4, up:4, gravity:6, life:0.8, size:0.12, spread:0.6});
+      sfx('crown', 0.8, 0); toast(`${o.team === 0 ? '🎲 Wild Card' : "🎲 Foe's Wild Card"} → ${CARDS[o.key].icon} ${CARDS[o.key].name}!`); break;
+    case 'pickupSpawn': sfx('count', 0.7, 0); toast(o.kind === 'crystal' ? '💎 A mana crystal appeared! Touch it for +2 mana' : '🎁 Treasure on the field! Grab it for loot'); break;
+    case 'pickup':
+      burst(x, 0.6, y, 24, {color: o.kind === 'crystal' ? [0xf9a8d4, 0xec4899, 0xffffff] : [0xfde047, 0xf59e0b, 0xffffff], glow:true, speed:3.5, up:4, gravity:5, life:0.7, size:0.12});
+      sfx(o.team === 0 ? 'crown' : 'error', 0.8, 0);
+      if (o.kind === 'crystal') toast(o.team === 0 ? '💎 +2 mana!' : '💎 The enemy took the crystal');
+      else if (o.team === 0 && o.got) { toast(`🎁 Treasure! +${o.got.g} 🪙${o.got.gm ? ` +${o.got.gm} 💎` : ''}`); if (!G.demo) confetti(30); }
+      else toast('🎁 The enemy grabbed the treasure');
+      break;
+    case 'hazardWarn': sfx('horn', 0.7, 0); toast(o.kind === 'meteor' ? '☄️ Meteor incoming! Get clear of the red circle' : '⛈️ Lightning storm!'); break;
+    case 'meteor':
+      burst(x, 0.5, y, 44, {color:[0xff7a1a, 0xffd23f, 0xef4444, 0x57534e], glow:true, speed:8, up:7, gravity:12, life:0.8, size:0.2, spread:1.2});
+      burst(x, 0.6, y, 14, {color:[0x6b7280, 0x4b5563], speed:1.6, up:1.6, gravity:-1, life:1.5, size:0.7, grow:true, spread:1.6});
+      shake = Math.max(shake, 0.7); sfx('explosion'); sfx('towerfall', 0.4); hitStop(0.07); fovKick(3); screenFlash('#ff8a3c', 0.3); break;
+    case 'bolt':
+      G.fx.push({type:'strike', x, y, t:0, max:0.35});
+      burst(x, 0.3, y, 18, {color:[0xfde047, 0xffffff], glow:true, speed:4, up:3, gravity:5, life:0.4, size:0.09, spread:0.6});
+      sfx('zap'); sfx('bighit', 0.7); shake = Math.max(shake, 0.25); screenFlash('#fffbe6', 0.25); break;
+    case 'bloom': sfx('heal', 1, 0); toast('🌸 A healing bloom sprouted! It heals every troop inside'); break;
     case 'volley':
       for (let i=0;i<28;i++) burst(x + (Math.random()-.5)*o.r*1.6, 4 + Math.random()*2, y + (Math.random()-.5)*o.r*1.6, 1, {color:[0x5b3a22], speed:0.2, up:-8, gravity:18, life:0.35, size:0.12});
       burst(x, 0.3, y, 16, {color:[0xd6d3d1, 0xa8a29e], speed:3, up:2, gravity:8, life:0.5, size:0.08, spread:o.r});
@@ -3242,7 +3396,7 @@ function buildHandUI(enterIdx){
     d.className = 'card' + (G.sel===i ? ' sel' : '') + (enterIdx===i ? ' enter' : '');
     if (c.rarity && RARITY[c.rarity] && G.sel !== i) d.style.borderColor = RARITY[c.rarity].col;
     d.dataset.i = i;
-    d.innerHTML = `<div class="cost">${c.cost}</div>${AUTOPLAY ? '' : `<div class="lvh">Lv${G.lv ? G.lv[0][k] : 1}</div>`}<div class="icon">${c.icon}</div><div class="nm">${c.name}</div><i class="key">${i+1}</i><div class="shade"></div>`;
+    d.innerHTML = `<div class="cost">${cardCost(k)}</div>${AUTOPLAY ? '' : `<div class="lvh">Lv${G.lv ? G.lv[0][k] : 1}</div>`}<div class="icon">${c.icon}</div><div class="nm">${c.name}</div><i class="key">${i+1}</i><div class="shade"></div>`;
     d.addEventListener('pointerdown', ev=>{ ev.preventDefault(); onCardDown(i, ev); });
     cardsEl.appendChild(d);
   });
@@ -3260,8 +3414,9 @@ function updateHUD(){
   document.getElementById('manaBar').classList.toggle('full', m >= MAX_MANA - 0.01);
   [...cardsEl.children].forEach((d,i)=>{
     const c = CARDS[G.hands[0].hand[i]];
-    d.querySelector('.shade').style.height = (m >= c.cost ? 0 : (1 - m/c.cost)*100) + '%';
-    const aff = m >= c.cost ? '1' : '0';
+    const cc = cardCost(G.hands[0].hand[i]);
+    d.querySelector('.shade').style.height = (m >= cc ? 0 : (1 - m/cc)*100) + '%';
+    const aff = m >= cc ? '1' : '0';
     if (d.dataset.aff === '0' && aff === '1'){ d.classList.remove('glint'); void d.offsetWidth; d.classList.add('glint'); }
     d.dataset.aff = aff;
     d.classList.toggle('sel', G.sel===i);
@@ -3375,6 +3530,8 @@ function endGame(){
     else if (G.ctx.type === 'event') R.push(`<div class="rr">${MODES[G.mode].icon} ${MODES[G.mode].name}<b>no trophies</b></div>`);
     else R.push(`<div class="rr">🏆 Trophies<b>${delta>0?'+':''}${delta} → ${profile.trophies}</b></div>`);
     R.push(`<div class="rr">🪙 Gold<b>+${rw.gold}</b></div>`);
+    if (rw.treasure) R.push(`<div class="rr gold">🎁 Treasure found<b>+${rw.treasure.gold} 🪙${rw.treasure.gems ? ` +${rw.treasure.gems} 💎` : ''}</b></div>`);
+    if (G.mods.list.length) R.push(`<div class="rr">🌀 Modifiers<b>${G.mods.list.map(m => m.icon).join(' ')}</b></div>`);
     R.push(`<div class="rr">⭐ King XP<b>+${rw.xp}${SV.level > lvBefore ? ` · LEVEL ${SV.level}!` : ''}</b></div>`);
     if (rw.chest) R.push(`<div class="rr gold">${chestHTML(rw.chest,'small')} ${CHESTS[rw.chest].name}<b>earned!</b></div>`);
     else if (rw.full) R.push(`<div class="rr">🎁 Chest slots full<b>open some!</b></div>`);
@@ -3412,14 +3569,14 @@ const META = {
   fireball:['rare',0], pyro:['rare',0], mender:['rare',0], bull:['rare',0],
   golem:['epic',1], frost:['epic',1], drake:['epic',1], spire:['epic',2], treant:['epic',2],
   storm:['legendary',2], reaper:['legendary',3],
-  imps:['common',0], sprites:['common',0], pikemen:['common',0], volley:['common',0], shieldwall:['common',1], watchtower:['common',1],
+  wild:['rare',0], imps:['common',0], sprites:['common',0], pikemen:['common',0], volley:['common',0], shieldwall:['common',1], watchtower:['common',1],
   spring:['rare',0], monk:['rare',1], lancer:['rare',1], gargoyles:['rare',1], mortar:['rare',2], necro:['rare',2],
   quicksand:['epic',1], berserker:['epic',1], balloon:['epic',2], poison:['epic',2],
   weaver:['legendary',2], phoenix:['legendary',3], wyrm:['legendary',3],
 };
 for (const k in META){ CARDS[k].rarity = META[k][0]; CARDS[k].arena = META[k][1]; }
 const STARTER = ['squire','rangers','goblins','bats','bones','cannon','fireball','shock'];
-const LEVEL_UNLOCKS = {2:['bomber','pyro','imps'], 3:['mender','bull','pikemen'], 4:['golem','frost','volley'], 5:['drake','spire','shieldwall'], 6:['treant','monk'], 7:['storm','lancer'], 8:['reaper','berserker'], 10:['weaver'], 11:['dancer'], 12:['phoenix'], 13:['matriarch'], 14:['wyrm']};
+const LEVEL_UNLOCKS = {2:['bomber','pyro','imps'], 3:['mender','bull','pikemen','wild'], 4:['golem','frost','volley'], 5:['drake','spire','shieldwall'], 6:['treant','monk'], 7:['storm','lancer'], 8:['reaper','berserker'], 10:['weaver'], 11:['dancer'], 12:['phoenix'], 13:['matriarch'], 14:['wyrm']};
 const KING_XP = [0, 30, 80, 160, 280, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000, 5000];   // total XP to reach level i+1
 const MAX_KING = KING_XP.length;
 function lvMult(l){ return 1 + 0.08*(l-1); }
@@ -3634,6 +3791,8 @@ function awardBattle(win, b, r){
   if (win === 0){ res.gold = 15 + 8*a + 3*b; res.xp = 12 + 4*a; }
   else if (win === -1){ res.gold = 5; res.xp = 6; }
   else { res.gold = 2; res.xp = 4; }
+  res.treasure = G.loot && (G.loot.gold || G.loot.gems) ? {gold:G.loot.gold, gems:G.loot.gems} : null;
+  if (res.treasure){ res.gold += G.loot.gold; SV.gems += G.loot.gems; }
   SV.gold += res.gold; addXP(res.xp);
   if (win === 0 && (!G.ctx || G.ctx.type !== 'challenge')){
     const slot = SV.chests.findIndex(c => !c);
@@ -3681,7 +3840,7 @@ function renderHub(){
   ensureSeason();
   const passDot = Array.from({length:passTier()}, (_, i) => i).some(i => !SV.pass.free.includes(i) || (SV.pass.premium && !SV.pass.prem.includes(i)));
   const roadDot = passDot || ROAD.some(m => profile.peak >= m.t && !SV.road.includes(m.t));
-  const shopDot = SV.shop.offers.some(o => o.price === 0 && !o.bought);
+  const shopDot = SV.shop.offers.some(o => o.price === 0 && !o.bought) || freeSpin();
   const evDot = (SV.chal && SV.chal.done) || SV.chalFree !== dayKey();
   $('hubTabs').innerHTML = [['shop','🛒','Shop',shopDot],['cards','🃏','Cards',cardDot],['battle','⚔️','Battle',false],['events','🎪','Events',evDot],['quests','📜','Quests',questDot],['road','🏆','Road',roadDot]]
     .map(([k,i,n,d]) => `<button data-tab="${k}" class="${hubTab===k?'on':''}">${dot(d)}<span>${i}</span>${n}</button>`).join('');
@@ -3746,7 +3905,48 @@ function renderQuestsTab(){
   $('questBonus').innerHTML = `${chestHTML('golden','small')}<div><b>Complete all 3 quests</b><br><small>Bonus: Golden Chest</small></div>`
     + (SV.questBonus ? '<span class="ok">✔</span>' : `<button class="btn sm ${all ? 'go' : ''}" id="bonusBtn" ${all ? '' : 'disabled'}>Open</button>`);
 }
+const WHEEL = [
+  {label:'100 🪙', w:22, r:{gold:100}, col:'#3b82f6'},
+  {label:'Silver', w:18, r:{chest:'silver'}, col:'#64748b'},
+  {label:'10 💎',  w:14, r:{gems:10}, col:'#06b6d4'},
+  {label:'300 🪙', w:12, r:{gold:300}, col:'#2563eb'},
+  {label:'Lucky',  w:12, r:{chest:'lucky'}, col:'#10b981'},
+  {label:'Golden', w:10, r:{chest:'golden'}, col:'#d97706'},
+  {label:'50 💎',  w:6,  r:{gems:50}, col:'#0891b2'},
+  {label:'Magical',w:5,  r:{chest:'magical'}, col:'#9333ea'},
+  {label:'JACKPOT',w:1,  r:{chest:'legendary', gems:100}, col:'#e11d48'},
+];
+const SPIN_PRICE = 15;
+const freeSpin = () => SV.spinDay !== dayKey();
+function spinWheel(){
+  if (!freeSpin() && SV.gems < SPIN_PRICE){ sfx('error'); toast('Not enough gems'); return; }
+  if (freeSpin()) SV.spinDay = dayKey(); else SV.gems -= SPIN_PRICE;
+  save();
+  const tot = WHEEL.reduce((a, s) => a + s.w, 0); let r = Math.random()*tot, idx = 0;
+  for (; idx < WHEEL.length-1; idx++){ r -= WHEEL[idx].w; if (r < 0) break; }
+  const seg = 360/WHEEL.length, target = 360*6 + (360 - (idx*seg + seg/2)) + (Math.random()-.5)*seg*0.6;
+  const grad = WHEEL.map((s, i) => `${s.col} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
+  const labels = WHEEL.map((s, i) => `<span style="transform:rotate(${i*seg + seg/2}deg) translateY(-112px)">${s.label}</span>`).join('');
+  modal(`<div class="lvup"><h2>🎡 Wheel of Fortune</h2><div class="wheelWrap"><div class="wptr">▼</div>
+    <div class="wheel" id="wheel" style="background:conic-gradient(${grad})">${labels}<i class="hub">🎲</i></div></div>
+    <p id="wheelMsg" class="lockmsg">Spinning…</p><button class="btn" data-close id="wheelClose" disabled>Close</button></div>`, close => {
+    const w = $('wheel'), t0 = performance.now(); let lastTick = 0;
+    requestAnimationFrame(() => { w.style.transition = 'transform 4.2s cubic-bezier(.12,.75,.1,1)'; w.style.transform = `rotate(${target}deg)`; });
+    const ticker = () => { const k = (performance.now() - t0)/4200; if (k < 1){ const ang = target*(1 - Math.pow(1-k, 3.2)); if (Math.floor(ang/seg) !== lastTick){ lastTick = Math.floor(ang/seg); sfx('tick', 0.6, 0); } requestAnimationFrame(ticker); } };
+    requestAnimationFrame(ticker);
+    setTimeout(() => {
+      const s = WHEEL[idx], rw = s.r;
+      $('wheelMsg').innerHTML = `<b style="font-size:20px;color:var(--gold)">${idx === WHEEL.length-1 ? '💥 JACKPOT! 💥' : 'You won ' + s.label + (rw.chest ? ' Chest' : '') + '!'}</b>`;
+      $('wheelClose').disabled = false; confetti(idx >= 6 ? 120 : 40); sfx(idx >= 6 ? 'win' : 'crown', 1, 0);
+      SV.gold += rw.gold || 0; SV.gems += rw.gems || 0; save();
+      if (rw.chest) $('wheelClose').onclick = () => { close(); openChestUI(rw.chest); };
+    }, 4400);
+  });
+}
 function renderShopTab(){
+  $('wheelCard').innerHTML = `<div class="wmini" style="background:conic-gradient(${WHEEL.map((s, i) => `${s.col} ${i*40}deg ${(i+1)*40}deg`).join(',')})"></div>
+    <div style="flex:1"><b>🎡 Wheel of Fortune</b><br><small>${freeSpin() ? 'Your free daily spin is ready!' : 'Free spin again tomorrow'} · jackpot: Legendary Chest + 100 💎</small></div>
+    <button class="btn sm go" id="spinBtn">${freeSpin() ? 'SPIN FREE' : `Spin · 💎 ${SPIN_PRICE}`}</button>`;
   const midnight = new Date(); midnight.setHours(24,0,0,0);
   $('shopReset').textContent = `Refreshes in ${fmtTime((midnight - Date.now())/1000)}`;
   $('shopDeals').innerHTML = SV.shop.offers.map((o, i) => {
@@ -3784,7 +3984,8 @@ function cardModal(k){
   const up = o && lv < MAX_LVL;
   const statRow = (label, base, fmt=(x)=>Math.round(x)) => `<tr><td>${label}</td><td>${fmt(base*m0)}</td>${up && canUpgrade(k) ? `<td class="nx">+${fmt(base*m1)-fmt(base*m0)}</td>` : '<td></td>'}</tr>`;
   let stats = '';
-  if (c.type === 'spell' && c.spell.heal){ stats = statRow('Healing', c.spell.heal) + `<tr><td>Radius</td><td>${c.spell.radius}</td><td></td></tr>`; }
+  if (c.type === 'wild'){ stats = `<tr><td>Summons</td><td>A random troop (any rarity)</td><td></td></tr><tr><td>Troop level</td><td>Same as this card</td><td></td></tr>`; }
+  else if (c.type === 'spell' && c.spell.heal){ stats = statRow('Healing', c.spell.heal) + `<tr><td>Radius</td><td>${c.spell.radius}</td><td></td></tr>`; }
   else if (c.type === 'spell' && c.spell.zone){ stats = statRow('Damage / s', c.spell.zone.dps) + `<tr><td>Duration</td><td>${c.spell.zone.dur}s</td><td></td></tr><tr><td>Radius</td><td>${c.spell.radius}</td><td></td></tr>`; }
   else if (c.type === 'spell'){ stats = statRow('Damage', c.spell.dmg) + `<tr><td>Radius</td><td>${c.spell.radius}</td><td></td></tr>` + (c.spell.stun ? `<tr><td>${c.spell.freeze?'Freeze':'Stun'}</td><td>${c.spell.stun}s</td><td></td></tr>` : ''); }
   else {
@@ -3792,6 +3993,7 @@ function cardModal(k){
     stats = statRow('Hitpoints', u.hp) + statRow('Damage', u.dmg) + `<tr><td>Hit speed</td><td>${u.hit}s</td><td></td></tr><tr><td>Range</td><td>${u.range < 1.5 ? 'Melee' : u.range}</td><td></td></tr>`
       + (c.count > 1 ? `<tr><td>Count</td><td>×${c.count}</td><td></td></tr>` : '') + (u.heal ? statRow('Heal / s', u.heal.amt) : '')
       + `<tr><td>Targets</td><td>${u.targets==='buildings' ? 'Buildings' : u.air ? 'Air & ground' : 'Ground'}</td><td></td></tr>`
+      + `<tr><td>Crit chance</td><td>${Math.round((u.crit ?? 0.08)*100)}%</td><td></td></tr>`
       + (u.flying ? '<tr><td>Movement</td><td>Flying</td><td></td></tr>' : '')
       + (u.lifetime ? `<tr><td>Lifetime</td><td>${u.lifetime}s</td><td></td></tr>` : '')
       + (u.deathDmg ? statRow('Death damage', u.deathDmg.dmg) : '')
@@ -3826,8 +4028,11 @@ function lootCardsHTML(L){
   return L.cards.map(c => `<div class="lc" style="--r:${RARITY[CARDS[c.k].rarity].col}">${c.isNew ? '<i class="new">NEW</i>' : ''}<div class="icon">${CARDS[c.k].icon}</div><b>×${c.n}</b></div>`).join('');
 }
 function openChestUI(type, done){
-  const L = chestLoot(type); applyLoot(L);
+  const L = chestLoot(type);
+  if (Math.random() < 0.12){ L.critLoot = true; L.gold *= 2; for (const c of L.cards) c.n = Math.ceil(c.n*1.5); }
+  applyLoot(L);
   const steps = [];
+  if (L.critLoot) steps.push(() => { sfx('win', 1, 0); confetti(60); return `<div class="ldrop"><div class="critloot">⚡ CRITICAL LOOT ⚡</div><p>Double gold and +50% cards!</p></div>`; });
   if (L.stars) steps.push(() => { sfx(L.stars >= 4 ? 'win' : 'crown', 1, 0); return `<div class="ldrop"><h2>Lucky roll!</h2><div class="stars5">${[1,2,3,4,5].map(i => `<span class="${i <= L.stars ? 'on' : ''}" style="animation-delay:${i*0.18}s">★</span>`).join('')}</div>
       <p>${['Bronze luck','Silver luck','Golden luck','Magical luck','JACKPOT!'][L.stars-1]}</p></div>`; });
   if (L.gold || L.gems) steps.push(() => `<div class="ldrop"><div class="big">${L.gold ? `🪙 +${L.gold}` : ''}${L.gems ? `<br>💎 +${L.gems}` : ''}</div></div>`);
@@ -3847,7 +4052,7 @@ function openChestUI(type, done){
     if (i < 0){ ov.innerHTML = `<div class="cwrap"><div class="rays" style="--rc:${CHESTS[type].col}"></div>${chestHTML(type, 'big shake')}<h2>${CHESTS[type].name}</h2><p>Tap to open!</p></div>`; return; }
     if (i >= steps.length){ ov.hidden = true; ov.innerHTML = ''; renderHub(); flushPopups(); if (done) done(); return; }
     ov.innerHTML = `<div class="cwrap pop">${steps[i]()}<p class="hint">${i === steps.length-1 ? 'Tap to collect' : `Tap to continue · ${steps.length-1-i} left`}</p></div>`;
-    const c = L.cards[i - ((L.gold || L.gems) ? 1 : 0) - (L.stars ? 1 : 0)];
+    const c = L.cards[i - ((L.gold || L.gems) ? 1 : 0) - (L.stars ? 1 : 0) - (L.critLoot ? 1 : 0)];
     if (i === 0){ const fl = document.getElementById('flash'); fl.style.transition = 'none'; fl.style.background = '#fff'; fl.style.opacity = .7; requestAnimationFrame(() => requestAnimationFrame(() => { fl.style.transition = 'opacity .5s'; fl.style.opacity = 0; })); }
     if (c && i < steps.length-1 && (c.isNew || ['epic','legendary','champion'].includes(CARDS[c.k].rarity))){
       const cw = ov.querySelector('.cwrap'); const ry = document.createElement('div'); ry.className = 'rays'; ry.style.setProperty('--rc', RARITY[CARDS[c.k].rarity].col); cw.prepend(ry);
@@ -3929,6 +4134,7 @@ $('tab-quests').onclick = ev => {
 };
 $('tab-shop').onclick = ev => {
   audioInit();
+  if (ev.target.id === 'spinBtn'){ spinWheel(); return; }
   const b = ev.target.closest('button'); if (!b) return;
   if (b.dataset.buy !== undefined){
     const o = SV.shop.offers[+b.dataset.buy]; if (o.bought) return;
@@ -4171,7 +4377,7 @@ function renderDeckTabs(){
   setHTML('deckTabs', [0,1,2].map(i => `<button class="${SV.deckIdx === i ? 'on' : ''}" data-deck="${i}">Deck ${i+1}</button>`).join(''));
 }
 function renderEventsTab(){
-  const ev = ['triple','sudden'].map(k => `<div class="evcard"><div class="evi">${MODES[k].icon}</div><div><b>${MODES[k].name}</b><br><small>${MODES[k].desc} · no trophies at stake</small></div><button class="btn sm go" data-event="${k}">Play</button></div>`).join('');
+  const ev = ['chaos','triple','sudden'].map(k => `<div class="evcard"><div class="evi">${MODES[k].icon}</div><div><b>${MODES[k].name}</b><br><small>${MODES[k].desc} · no trophies at stake</small></div><button class="btn sm go" data-event="${k}">Play</button></div>`).join('');
   const chalCard = kind => {
     const C = SV.chal && SV.chal.kind === kind ? SV.chal : null, other = SV.chal && SV.chal.kind !== kind;
     const title = kind === 'classic' ? '🏅 Classic Challenge' : '🎴 Draft Challenge';
@@ -4531,6 +4737,9 @@ function start(){
   emoteBar.hidden = true; $('title').hidden = true;
   document.body.classList.remove('in-menu');
   newGame(); resize(); setHudNames(); music('battle'); tutorialStart();
+  const mb = $('mods'); mb.hidden = !G.mods.list.length;
+  mb.innerHTML = G.mods.list.map(m => `<span title="${m.desc}">${m.icon} ${m.name}</span>`).join('');
+  if (G.mods.list.length) setTimeout(() => toast('🌀 ' + G.mods.list.map(m => `${m.icon} ${m.desc}`).join(' · ')), 3300);
 }
 document.getElementById('startBtn').onclick = ()=>{ matchCfg = null; start(); };
 document.getElementById('againBtn').onclick = ()=>{ showMenu((G && G.ctx && (G.ctx.type === 'challenge' || G.ctx.type === 'event')) ? 'events' : 'battle'); };

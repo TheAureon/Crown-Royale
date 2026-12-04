@@ -58,6 +58,15 @@ Open `index.html` in any modern browser with WebGL. On a laptop or desktop it sw
 | Frost Matriarch | 4 | Champion; Glacial Nova ability freezes everything nearby |
 | Sun Paladin | 4 | Champion; tap the ability button for Radiant Aegis (2 mana: 3s invulnerable and heals). One champion per deck |
 
+## Randomness
+
+- **Critical hits:** every attack has a chance to deal ×1.75 damage ("CRIT!"). The base chance is 8% (towers 5%), higher for Shadow Reaper (25%), Blade Dancer (20%) and Whirlwind Berserker (12%).
+- **Arena events:** every 30–50 seconds, a **mana crystal** (+2 mana to whoever touches it) or a **treasure chest** (bonus gold and gems if your troop grabs it) appears near the river.
+- **Chaos Battle** (Events tab): each match rolls 2 random modifiers from 9 (Giant Troops, Glass Cannons, Haste, Mana Storm, Fragile Towers, Spell Surge, Lucky Strikes, Twin Deploy, Bargain Day). Arena events come much more often and add meteors (with a warning circle), lightning storms and healing blooms.
+- **Wild Card** (rare, 3 mana): summons a random troop at the card's level.
+- **Wheel of Fortune** (Shop): one free spin a day, more for 15 gems. The jackpot is a Legendary Chest and 100 gems.
+- **Critical Loot:** any chest has a 12% chance to double its gold and give +50% cards.
+
 ## Progression
 
 - **Cards and rarities.** Cards are Common, Rare, Epic or Legendary. You start with 8 cards.
