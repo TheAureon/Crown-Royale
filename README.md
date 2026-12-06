@@ -58,6 +58,13 @@ Open `index.html` in any modern browser with WebGL. On a laptop or desktop it sw
 | Frost Matriarch | 4 | Champion; Glacial Nova ability freezes everything nearby |
 | Sun Paladin | 4 | Champion; tap the ability button for Radiant Aegis (2 mana: 3s invulnerable and heals). One champion per deck |
 
+## Adventure & tournament
+
+- **Adventure** (🗺️ tab): 6 chapters, one per arena, with 5 levels each on a map. Levels have themed enemy decks (swarm, flying, tank), special rules (modifiers or faster enemy mana) and a **boss** at the end of each chapter: Bramble King, Dune Devourer, Frost Colossus, Infernal Titan, Bog Hag and Star Sentinel. Each boss is a giant crowned unit with its own powers and a boss health bar. Earn 1–3 stars per level (by crowns); first clears give gold, gems and (for bosses) chests, and 8 or 15 stars in a chapter unlock star chests. Beating a boss unlocks the next chapter.
+- **Royal Tournament** (Events tab): an 8-player single-elimination bracket against named rivals who get tougher each round. Rewards grow with every round, up to a Magical Chest, 600 gold and 50 gems for the champion. Free once a day.
+- **Card lore:** every card has a flavour line in its details.
+- New achievements for adventure and tournament progress.
+
 ## Randomness
 
 - **Critical hits:** every attack has a chance to deal ×1.75 damage ("CRIT!"). The base chance is 8% (towers 5%), higher for Shadow Reaper (25%), Blade Dancer (20%) and Whirlwind Berserker (12%).

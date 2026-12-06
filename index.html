@@ -341,6 +341,49 @@
   body.desk #hubTabs button span{font-size:24px}
   body.desk #title h1{font-size:96px}
   body.desk .tcrown{font-size:120px}
+  /* ---- adventure ---- */
+  .chtabs button{display:flex;flex-direction:column;align-items:center;font-size:20px;line-height:1}
+  .chtabs button small{font-size:9px;color:var(--muted);margin-top:2px}
+  .chtabs button.locked{opacity:.5}
+  .chhead{display:flex;gap:10px;align-items:center;background:linear-gradient(120deg, color-mix(in srgb, var(--ac) 45%, #262b3f), #262b3f);border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:8px}
+  .chhead small{color:#cbd5f5}.chi{font-size:36px}.chst{font-weight:900;color:var(--gold);font-size:16px;white-space:nowrap}
+  .schests{display:flex;gap:8px;margin-bottom:8px}
+  .schest{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800}
+  .schest.ok{box-shadow:0 0 0 2px var(--gold)}
+  .advmap{position:relative;height:520px;border-radius:16px;overflow:hidden;
+    background:radial-gradient(circle at 30% 20%, rgba(255,255,255,.08), transparent 40%), linear-gradient(170deg, color-mix(in srgb, var(--ac) 70%, #1b1f2e), #1b1f2e)}
+  .advmap svg{position:absolute;inset:0;width:100%;height:100%}
+  .advmap polyline{fill:none;stroke:rgba(255,236,180,.55);stroke-width:1.2;stroke-dasharray:2.5 2;vector-effect:non-scaling-stroke;stroke-width:5}
+  .node{position:absolute;transform:translate(-50%,0);width:74px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;color:#fff;cursor:pointer}
+  .node .ni{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;
+    background:radial-gradient(circle at 35% 30%, #fde68a, #d97706);border:4px solid #fff7d6;box-shadow:0 6px 0 #78350f, 0 10px 20px rgba(0,0,0,.45);color:#451a03}
+  .node.boss .ni{width:78px;height:78px;font-size:38px;background:radial-gradient(circle at 35% 30%, #fca5a5, #991b1b);border-color:#fecaca;box-shadow:0 6px 0 #450a0a,0 0 26px rgba(239,68,68,.6)}
+  .node.locked .ni{background:#3a4163;border-color:#4b5585;box-shadow:0 5px 0 #1f2436;color:#94a3b8;font-size:20px}
+  .node.done .ni{background:radial-gradient(circle at 35% 30%, #bbf7d0, #16a34a);border-color:#dcfce7;box-shadow:0 6px 0 #14532d}
+  .node.boss.done .ni{background:radial-gradient(circle at 35% 30%, #fde68a, #b45309)}
+  .node.next .ni{animation:nodep 1.2s ease-in-out infinite}
+  @keyframes nodep{50%{transform:scale(1.1);box-shadow:0 6px 0 #78350f,0 0 0 8px rgba(250,204,21,.35)}}
+  .node .ns{font-size:12px;letter-spacing:-1px;text-shadow:0 1px 2px #000}
+  .node .nn{font-size:11px;font-weight:800;text-shadow:0 1px 3px #000;white-space:nowrap;background:rgba(0,0,0,.35);border-radius:6px;padding:1px 6px}
+  .lvmodal{text-align:center}.lvmodal h3{text-align:left}.lvmodal p{font-size:13px}
+  .stars3{font-size:26px;letter-spacing:4px;margin:4px 0}
+  .bossprev{display:flex;gap:12px;align-items:center;text-align:left;background:linear-gradient(90deg,#450a0a,#2d3350);border-radius:12px;padding:10px 12px}
+  .bossprev span{font-size:44px}.bossprev small{color:#fecaca}
+  .rr2{background:var(--panel2);border-radius:10px;padding:8px;font-size:13px;font-weight:700;color:var(--gold)}
+  .lore{font-style:italic;color:#cbd5f5;font-size:13px;margin:10px 0 0;padding-left:10px;border-left:3px solid var(--r)}
+  #bossBar{position:absolute;top:46px;left:50%;transform:translateX(-50%);z-index:5;width:min(70%,420px);text-align:center;pointer-events:none}
+  #bossBar[hidden]{display:none}
+  #bossBar b{font-size:13px;font-weight:900;color:#fecaca;text-shadow:0 2px 3px #000}
+  #bossBar .bbar{position:relative;height:14px;border-radius:7px;background:rgba(0,0,0,.65);border:2px solid #7f1d1d;overflow:hidden;margin-top:3px}
+  #bossBar i{position:absolute;left:0;top:0;bottom:0;transition:width .5s}
+  #bossTrail{background:#fde68a;width:100%}#bossFill{background:linear-gradient(90deg,#dc2626,#f87171);width:100%;transition:width .12s}
+  .tour{background:linear-gradient(160deg,#3c2f12,#262b3f);border-color:#a16207}
+  .bracket{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:center}
+  .bcol{display:flex;flex-direction:column;gap:3px;justify-content:center}
+  .bcol small{text-align:center;color:var(--muted);font-size:10px}
+  .bslot{background:#12151f;border-radius:6px;padding:3px 5px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bslot.you{background:#1e3a8a;color:#fff;font-weight:800}.bslot.opp{box-shadow:0 0 0 2px #ef4444}
+  body.desk .advmap{height:600px}
   /* ---- RNG ---- */
   #mods{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70%;pointer-events:none}
   #mods[hidden]{display:none}
@@ -454,7 +497,7 @@
     <div class="side blue"><div class="crowns blue" id="crB">👑 0</div><div class="nm"><b id="nmB">You</b><small id="lvB"></small></div><span class="av" id="avB">🙂</span></div>
   </div>
   <div id="stage"><canvas id="ov"></canvas><div id="banner"></div><div id="toast"></div><button id="pauseBtn" title="Pause (Esc)">⏸</button><button id="fsBtn" title="Fullscreen (F)">⛶</button>
-    <button id="emoteBtn" title="Emote">💬</button><button id="abilityBtn" hidden><span class="aic">🌟</span><b>2</b><i class="cdov"></i></button><div id="emoteBar" hidden></div><div id="coach" hidden></div><div id="mods" hidden></div></div>
+    <button id="emoteBtn" title="Emote">💬</button><button id="abilityBtn" hidden><span class="aic">🌟</span><b>2</b><i class="cdov"></i></button><div id="emoteBar" hidden></div><div id="coach" hidden></div><div id="mods" hidden></div><div id="bossBar" hidden><b id="bossName"></b><div class="bbar"><i id="bossTrail"></i><i id="bossFill"></i></div></div></div>
   <div id="bottom">
     <div id="hand">
       <div id="nextWrap">Next<div id="next"></div></div>
@@ -555,6 +598,9 @@
         <h3>Gold</h3>
         <div class="shopgrid" id="shopGold"></div>
       </section>
+      <section id="tab-adventure" hidden>
+        <div id="advBody"></div>
+      </section>
       <section id="tab-events" hidden>
         <div id="eventsBody"></div>
       </section>
@@ -654,6 +700,19 @@ const CARDS = {
   reaper:   {name:'Shadow Reaper',cost:4, icon:'👻', count:1, desc:'Fast; heals from every hit',
              u:{hp:1050, dmg:250, hit:1.3, range:0.9, speed:1.6, radius:0.5, mass:5, lifesteal:0.4, crit:0.25}},
   wild:     {name:'Wild Card', cost:3, icon:'🎲', type:'wild', desc:'Summons a random troop'},
+  // --- adventure bosses ---
+  boss_bramble:   {name:'Bramble King', cost:0, icon:'🌳', hidden:true, boss:true, model:'treant', tint:0x2f5d12, desc:'Summons saplings',
+                   u:{hp:4800, dmg:180, hit:1.4, range:0.9, speed:0.7, radius:1.1, mass:40, spawn:{key:'sapling', n:3, every:8}}},
+  boss_sandwyrm:  {name:'Dune Devourer', cost:0, icon:'🐂', hidden:true, boss:true, model:'bull', tint:0xc99a52, desc:'Charges into buildings',
+                   u:{hp:4600, dmg:300, hit:1.6, range:1, speed:1.0, radius:1.1, charge:true, targets:'buildings', mass:40}},
+  boss_frostgiant:{name:'Frost Colossus', cost:0, icon:'🧊', hidden:true, boss:true, model:'golem', tint:0x7dd3fc, desc:'Huge splash stomps',
+                   u:{hp:5600, dmg:240, hit:1.8, range:1, speed:0.6, radius:1.2, splash:2.2, mass:50}},
+  boss_infernal:  {name:'Infernal Titan', cost:0, icon:'🔥', hidden:true, boss:true, model:'golem', tint:0xdc2626, desc:'Spinning fire, explodes on death',
+                   u:{hp:6400, dmg:190, hit:1.5, range:0.9, speed:0.65, radius:1.2, spin:2.2, deathDmg:{r:3, dmg:500}, mass:50}},
+  boss_boghag:    {name:'Bog Hag', cost:0, icon:'🐸', hidden:true, boss:true, model:'necro', tint:0x4d7c0f, desc:'Raises skeleton hordes',
+                   u:{hp:4200, dmg:170, hit:1.3, range:5, speed:0.8, radius:0.9, air:true, proj:'bolt', spawn:{key:'bones', n:4, every:7}, mass:30}},
+  boss_sentinel:  {name:'Star Sentinel', cost:0, icon:'🛸', hidden:true, boss:true, model:'paladin', tint:0x818cf8, desc:'Ramping star beam',
+                   u:{hp:6000, dmg:36, hit:0.4, range:5.5, speed:0.75, radius:1.0, air:true, beam:true, mass:45}},
   // --- expansion ---
   imps:     {name:'Javelin Imps', cost:2, icon:'😈', count:3, desc:'Three ranged imps, hit air',
              u:{hp:130, dmg:70, hit:1.2, range:4.5, speed:1.4, radius:0.32, air:true, proj:'arrow', mass:1}},
@@ -772,7 +831,7 @@ function newGame(){
   const myDeck = cfg.deck || ((AUTOPLAY || mode === 'random') ? shuffle(ALL_KEYS.slice()).slice(0,8) : playerDeck.slice());
   G = {
     ctx:cfg, myDeck, cardUse:{}, towerTroop: AUTOPLAY ? ['archer','archer'] : [SV.troop || 'archer', aiTroopPick()],
-    zones:[], pickups:[], hazards:[], loot:{gold:0, gems:0}, mods: mode === 'chaos' ? rollMods(2) : {list:[]}, evT: mode === 'chaos' ? 14 : 30 + Math.random()*15,
+    zones:[], pickups:[], hazards:[], loot:{gold:0, gems:0}, mods: cfg.mods || (mode === 'chaos' ? rollMods(2) : {list:[]}), bossKey: cfg.boss || null, bossLvl: cfg.bossLvl || 1, foe: cfg.foe || null, evT: mode === 'chaos' ? 14 : 30 + Math.random()*15,
     mode, stats:[{played:0, mana:0, towerDmg:0, kills:0, spells:0}, {played:0, mana:0, towerDmg:0, kills:0, spells:0}], emotes:[],
     ...(AUTOPLAY ? {} : (cfg.levels || battleLevels())),
     t: 0, over:false, overtime:false, ents:[], projs:[], fx:[],
@@ -1263,13 +1322,18 @@ function step(dt){
   }
   const mult = manaMult();
   for (let t=0;t<2;t++){
-    const bonus = (t===1 && !AUTOPLAY) ? [0.85,1,1.12][difficulty] : 1;
+    const bonus = (t===1 && !AUTOPLAY) ? [0.85,1,1.12][difficulty] * ((G.ctx && G.ctx.aiRegen) || 1) : 1;
     G.mana[t] = Math.min(MAX_MANA, G.mana[t] + REGEN*mult*bonus*MOD('regen')*dt);
   }
   for (const e of G.ents) updateEntity(e, dt);
   separate();
   updateProjectiles(dt);
   arenaEvents(dt);
+  if (G.bossKey && !G.bossSpawned && G.t >= 6){
+    G.bossSpawned = true;
+    const u = mkUnit(1, G.bossKey, 9, 5.8, G.bossLvl); u.deploy = 1.4; G.ents.push(u);
+    emit('boss', 9, 5.8, {key:G.bossKey});
+  }
   for (const z of G.zones){
     z.t -= dt; z.tick -= dt;
     if (z.tick <= 0){
@@ -1486,7 +1550,7 @@ const cone = (r,h,s=12)     => geo(`cone${r}_${h}_${s}`, ()=>new THREE.ConeGeome
 const tor  = (r,t,arc=Math.PI*2, s=16) => geo(`tor${r}_${t}_${arc}_${s}`, ()=>new THREE.TorusGeometry(r, t, 6, s, arc));
 const rockG = d => geo('rock'+d, ()=>new THREE.DodecahedronGeometry(0.5, d));
 
-const UNIT_SCALE = {watchtower:1, mortar:1, sprites:1.4, gargoyles:1.5, balloon:1.35, wyrm:1.35, wyrmling:1.5, lancer:1.4, phoenix:1.5, phoenixEgg:1.3, imps:1.6, shieldwall:1.7, paladin:1.8, golem:1.3, bull:1.45, drake:1.45, cannon:1, spire:1, treant:1.3, sapling:1.5};
+const UNIT_SCALE = {boss_bramble:2.4, boss_sandwyrm:2.4, boss_frostgiant:2.2, boss_infernal:2.3, boss_boghag:3.1, boss_sentinel:3.1, watchtower:1, mortar:1, sprites:1.4, gargoyles:1.5, balloon:1.35, wyrm:1.35, wyrmling:1.5, lancer:1.4, phoenix:1.5, phoenixEgg:1.3, imps:1.6, shieldwall:1.7, paladin:1.8, golem:1.3, bull:1.45, drake:1.45, cannon:1, spire:1, treant:1.3, sapling:1.5};
 const unitScale = e => (UNIT_SCALE[e.key] ?? 1.7) * (e.isBuilding ? 1 : MOD('unitScale'));
 const TEAM_HEX = [0x2f7de1, 0xe0413c], TEAM_LIGHT = [0x8cc4ff, 0xffa3a0], TEAM_DARK = [0x1b4d9c, 0x8f1d1d], GOLD = 0xf2c230;
 
@@ -1958,6 +2022,7 @@ function bow(hand, Mt){
 }
 
 function unitModel(key, team){
+  const orig = key; key = (CARDS[key] && CARDS[key].model) || key;
   const body = new THREE.Group(), anim = {};
   const cache = {};
   const Mt = (c, o) => { const k = c + JSON.stringify(o||{}); return cache[k] || (cache[k] = M(c, o)); };
@@ -2430,6 +2495,18 @@ function unitModel(key, team){
       break; }
   }
   if (R){ anim.legs = R.legs; anim.arms = R.arms; anim.head = R.head; }
+  const oc = CARDS[orig];
+  if (oc && oc.tint){
+    const tc = new THREE.Color(oc.tint), keep = new Set([T, TL, TD]);
+    body.traverse(o => { if (o.isMesh && o.material && !keep.has(o.material) && !(o.material.emissiveIntensity > 0.5 && o.material.emissive.getHex())) o.material.color.lerp(tc, 0.55); });
+  }
+  if (oc && oc.boss){
+    const bb = new THREE.Box3().setFromObject(body), cr = new THREE.Group(); cr.position.y = bb.max.y + 0.02; body.add(cr);
+    part(cr, cyl(0.2, 0.18, 0.12, 14, 1, true), gold, 0, 0, 0);
+    for (let i=0;i<5;i++){ const a = i/5*Math.PI*2; part(cr, cone(0.045, 0.14, 4), gold, Math.cos(a)*0.19, 0.12, Math.sin(a)*0.19); }
+    part(cr, sph(0.045, 8, 6), Mt(0xef4444, {emissive:0xb91c1c, emissiveIntensity:1}), 0, 0.03, 0.2);
+    anim.bossCrown = cr;
+  }
   return {body, anim};
 }
 
@@ -3234,6 +3311,7 @@ function emitInner(type, x, y, o){
     case 'overtime': if (!G.demo) music('overtime'); banner('Overtime!', '#facc15'); toast('Sudden death: next crown wins'); sfx('horn'); break;
     case 'tiebreaker': banner('Tiebreaker!', '#facc15'); toast('All towers take damage!'); sfx('horn'); shake = Math.max(shake, 0.3); break;
     case 'chain': sfx('zap', 0.6, 0.1); break;
+    case 'boss': banner(CARDS[o.key].name, '#f87171'); toast(`👑 Boss: ${CARDS[o.key].name} — ${CARDS[o.key].desc}`); sfx('wake'); sfx('towerfall', 0.4); shake = Math.max(shake, 0.6); fovKick(2.5); break;
     case 'crit': burst(x, o.tower ? 1.8 : o.flying ? 1.9 : 0.7, y, 8, {color:[0xff7a3c, 0xffd23f, 0xffffff], glow:true, speed:3.2, up:2.5, gravity:6, life:0.35, size:0.08}); sfx('bighit', 0.8, 0.06); hitStop(0.02); break;
     case 'wild':
       burst(x, 1, y, 30, {color:[0xef4444, 0xfacc15, 0x4ade80, 0x60a5fa, 0xc084fc], glow:true, speed:4, up:4, gravity:6, life:0.8, size:0.12, spread:0.6});
@@ -3434,6 +3512,10 @@ function updateHUD(){
   document.getElementById('crR').textContent = '👑 ' + G.crowns[1];
   document.getElementById('crB').textContent = '👑 ' + G.crowns[0];
   updateAbilityBtn();
+  const boss = !G.demo && G.ents.find(e => CARDS[e.key] && CARDS[e.key].boss);
+  $('bossBar').hidden = !boss;
+  if (boss){ $('bossName').textContent = `${CARDS[boss.key].icon} ${CARDS[boss.key].name} · ${Math.ceil(boss.hp)}`; const f = Math.max(0, boss.hp/boss.maxHp)*100;
+    $('bossFill').style.width = f + '%'; const tr = $('bossTrail'); if (parseFloat(tr.style.width || '100') < f) tr.style.width = f + '%'; else setTimeout(() => tr.style.width = f + '%', 350); }
 }
 
 let toastT = 0;
@@ -3528,6 +3610,8 @@ function endGame(){
     const R = [];
     if (rw.chal) R.push(`<div class="rr gold">${G.ctx.kind === 'draft' ? '🎴' : '🏅'} Challenge<b>${rw.chal.wins} wins · ${rw.chal.losses}/3 losses${rw.chal.done ? ' · DONE' : ''}</b></div>`);
     else if (G.ctx.type === 'event') R.push(`<div class="rr">${MODES[G.mode].icon} ${MODES[G.mode].name}<b>no trophies</b></div>`);
+    else if (rw.adv) R.push(rw.adv.lost ? `<div class="rr">🗺️ Adventure<b>try again!</b></div>` : `<div class="rr gold">🗺️ ${rw.adv.L.name}<b>${'⭐'.repeat(rw.adv.stars)}${'☆'.repeat(3-rw.adv.stars)}${rw.adv.first ? ` · +${rw.adv.L.reward.gold} 🪙 +${rw.adv.L.reward.gems} 💎` : ''}</b></div>`);
+    else if (rw.tour) R.push(`<div class="rr gold">🏆 Tournament<b>${rw.tour}</b></div>`);
     else R.push(`<div class="rr">🏆 Trophies<b>${delta>0?'+':''}${delta} → ${profile.trophies}</b></div>`);
     R.push(`<div class="rr">🪙 Gold<b>+${rw.gold}</b></div>`);
     if (rw.treasure) R.push(`<div class="rr gold">🎁 Treasure found<b>+${rw.treasure.gold} 🪙${rw.treasure.gems ? ` +${rw.treasure.gems} 💎` : ''}</b></div>`);
@@ -3794,7 +3878,7 @@ function awardBattle(win, b, r){
   res.treasure = G.loot && (G.loot.gold || G.loot.gems) ? {gold:G.loot.gold, gems:G.loot.gems} : null;
   if (res.treasure){ res.gold += G.loot.gold; SV.gems += G.loot.gems; }
   SV.gold += res.gold; addXP(res.xp);
-  if (win === 0 && (!G.ctx || G.ctx.type !== 'challenge')){
+  if (win === 0 && (!G.ctx || ['ladder','event'].includes(G.ctx.type))){
     const slot = SV.chests.findIndex(c => !c);
     if (slot >= 0){ res.chest = randomChestType(); SV.chests[slot] = {type:res.chest, state:'locked'}; }
     else res.full = true;
@@ -3841,12 +3925,12 @@ function renderHub(){
   const passDot = Array.from({length:passTier()}, (_, i) => i).some(i => !SV.pass.free.includes(i) || (SV.pass.premium && !SV.pass.prem.includes(i)));
   const roadDot = passDot || ROAD.some(m => profile.peak >= m.t && !SV.road.includes(m.t));
   const shopDot = SV.shop.offers.some(o => o.price === 0 && !o.bought) || freeSpin();
-  const evDot = (SV.chal && SV.chal.done) || SV.chalFree !== dayKey();
-  $('hubTabs').innerHTML = [['shop','🛒','Shop',shopDot],['cards','🃏','Cards',cardDot],['battle','⚔️','Battle',false],['events','🎪','Events',evDot],['quests','📜','Quests',questDot],['road','🏆','Road',roadDot]]
+  const evDot = (SV.chal && SV.chal.done) || SV.chalFree !== dayKey() || SV.tourDay !== dayKey() || (SV.tour && SV.tour.done);
+  $('hubTabs').innerHTML = [['shop','🛒','Shop',shopDot],['cards','🃏','Cards',cardDot],['battle','⚔️','Battle',false],['adventure','🗺️','Adventure',advDot()],['events','🎪','Events',evDot],['quests','📜','Quests',questDot],['road','🏆','Road',roadDot]]
     .map(([k,i,n,d]) => `<button data-tab="${k}" class="${hubTab===k?'on':''}">${dot(d)}<span>${i}</span>${n}</button>`).join('');
-  for (const id of ['battle','cards','events','quests','shop','road']) $('tab-'+id).hidden = hubTab !== id;
+  for (const id of ['battle','adventure','cards','events','quests','shop','road']) $('tab-'+id).hidden = hubTab !== id;
   $('hubBody').classList.toggle('sheet', hubTab !== 'battle');
-  ({battle:renderBattleTab, cards:renderCardsTab, events:renderEventsTab, quests:renderQuestsTab, shop:renderShopTab, road:renderRoadTab})[hubTab]();
+  ({battle:renderBattleTab, adventure:renderAdventureTab, cards:renderCardsTab, events:renderEventsTab, quests:renderQuestsTab, shop:renderShopTab, road:renderRoadTab})[hubTab]();
 }
 function renderBattleTab(){
   const a = arenaByKey(settings.arena), open = ARENAS.filter(arenaUnlocked), nextA = ARENAS.find(x => !arenaUnlocked(x));
@@ -4005,6 +4089,7 @@ function cardModal(k){
   const need = needCopies(k), cost = up ? upgradeCost(k) : 0;
   modal(`<div class="cmod" style="--r:${rar.col}">
     <div class="chead"><div class="bigicon">${o ? c.icon : '🔒'}</div><div><div class="rar">${rar.name}</div><h2>${c.name}</h2>${o ? `<div class="lvl">Level ${lv}${lv>=MAX_LVL?' (max)':''}</div>` : ''}<div class="ds">${c.desc} · ${c.cost} mana</div></div></div>
+    ${LORE[k] ? `<p class="lore">“${LORE[k]}”</p>` : ''}
     <table class="stt">${stats}</table>${lockMsg}${c.ability ? `<p class="lockmsg">⭐ <b>${c.ability.name}</b> (${c.ability.cost} mana, ${c.ability.cd}s cooldown): ${c.ability.desc}. Only one champion per deck.</p>` : ''}
     ${o ? masteryHTML(k) : ''}
     ${up ? `<div class="bar big ${canUpgrade(k) ? 'ready' : ''}"><i style="width:${Math.min(100, SV.cards[k].copies/need*100)}%"></i><span>${SV.cards[k].copies}/${need} cards</span></div>` : ''}
@@ -4073,6 +4158,12 @@ function flushPopups(){
       <p>Your towers are stronger, and you earned:</p><div class="big">🪙 +${p.r.gold} · 💎 +${p.r.gems}</div>
       ${cards ? `<h3>Cards unlocked</h3><div class="lgrid">${cards}</div>` : ''}<button class="btn go" data-close>Awesome!</button></div>`,
       close => { $('modalBody').querySelector('[data-close]').onclick = () => { close(); flushPopups(); }; });
+  } else if (p.kind === 'chest'){
+    openChestUI(p.type);
+  } else if (p.kind === 'chapter'){
+    sfx('win'); confetti(70);
+    modal(`<div class="lvup"><div class="huge">${ARENAS[p.ch].icon}</div><h2>Chapter ${p.ch+1} unlocked!</h2><p><b>${ARENAS[p.ch].name}</b><br>${CHAPTER_STORY[p.ch]}</p><button class="btn go" data-close>Onward!</button></div>`,
+      close => { $('modalBody').querySelector('[data-close]').onclick = () => { close(); SV.advCh = p.ch; save(); flushPopups(); }; });
   } else if (p.kind === 'arena'){
     sfx('crown'); confetti(60);
     modal(`<div class="lvup"><div class="huge">${p.a.icon}</div><h2>New arena unlocked!</h2><p><b>${p.a.name}</b> — new cards can now drop from chests.</p><button class="btn go" data-close>Let's go!</button></div>`,
@@ -4350,6 +4441,8 @@ function afterBattle(win, b, res){
     res.chal = {wins:SV.chal.wins, losses:SV.chal.losses, done:SV.chal.done};
     T.bestChal = Math.max(T.bestChal, SV.chal.wins);
   }
+  if (ctx.type === 'adventure') advResult(win, b, res);
+  if (ctx.type === 'tournament') tourResult(win, res);
   SV.log = SV.log || [];
   SV.log.unshift({t:Date.now(), win, b, r:G.crowns[1], type:ctx.type, mode:G.mode, deck:G.myDeck.slice(),
     opp:G.hands[1].hand.concat(G.hands[1].queue), tr:G.trophyDelta || 0, arena:settings.arena});
@@ -4396,7 +4489,7 @@ function renderEventsTab(){
     const tiers = [3,6,9,12].map(w => { const r = chalRewards(w); return `<span>${w}🏆 ${r.chest ? CHESTS[r.chest].name.replace(' Chest','') : ''} 🪙${r.gold}${r.gems ? ` 💎${r.gems}` : ''}</span>`; }).join('');
     return `<div class="chal"><b class="ct">${title}</b><small>${desc}</small><div class="tiers">${tiers}</div>${body}</div>`;
   };
-  $('eventsBody').innerHTML = `<h3>Special events</h3>${ev}<h3>Challenges <small>up to 12 wins · 3 losses</small></h3>${chalCard('classic')}${chalCard('draft')}`;
+  $('eventsBody').innerHTML = `<h3>Special events</h3>${ev}<h3>Tournament</h3>${tourHTML()}<h3>Challenges <small>up to 12 wins · 3 losses</small></h3>${chalCard('classic')}${chalCard('draft')}`;
 }
 function renderPass(){
   ensureSeason();
@@ -4529,6 +4622,7 @@ const FOE_AV = ['😠','🧔','👸','🤴','🧛','🧝','🧌','🥷','🦹','
 const rankOf = t => t >= 1800 ? 'Mythic' : t >= 1400 ? 'Legend' : t >= 1000 ? 'Champion' : t >= 600 ? 'Knight' : t >= 250 ? 'Squire' : 'Recruit';
 function setHudNames(){
   if (!G.foe) G.foe = G.demo ? {name:'Red Army', av:'⚔️'} : {name:pick(FOE_NAMES), av:pick(FOE_AV)};
+  $('bossBar').hidden = true;
   $('nmR').textContent = G.foe.name; $('avR').textContent = G.foe.av;
   $('lvR').textContent = `King Lv ${G.kingLv ? G.kingLv[1] : 1}`;
   $('nmB').textContent = SV.name; $('avB').textContent = SV.avatar;
@@ -4666,6 +4760,204 @@ $('resetBtn').onclick = () => {
 $('arenaShow').onclick = ev => { const b = ev.target.closest('[data-adir]'); if (b){ audioInit(); cycleArena(+b.dataset.adir); } };
 $('pcard').onclick = () => { audioInit(); sfx('select'); profileModal(); };
 
+// ===== Adventure campaign (6 chapters × 5 levels, bosses), Royal Tournament, card lore =====
+function seeded(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function sshuffle(arr, rnd){ for (let i = arr.length-1; i > 0; i--){ const j = Math.floor(rnd()*(i+1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+const BOSS_OF = ['boss_bramble','boss_sandwyrm','boss_frostgiant','boss_infernal','boss_boghag','boss_sentinel'];
+const LEVEL_NAMES = [
+  ['Village Green','Goblin Thicket','Old Mill Road',"Shepherd's Pass",'Throne of Thorns'],
+  ['Sunbaked Road','Oasis Ambush','Mirage Fields','Scorpion Gulch','Maw of the Dunes'],
+  ['Frozen Ford','Icicle Gate','Whiteout','Glacier Steps','Heart of Winter'],
+  ['Ash Plains','Cinder Bridge','Lava Falls','Obsidian Keep',"Titan's Forge"],
+  ['Murky Banks','Toadstool Hollow','Witchlight Marsh','Sunken Chapel',"The Hag's Hut"],
+  ['Moonlit Steps','Prism Gardens','Comet Walk','Celestial Gate','The Star Throne'],
+];
+const CHAPTER_STORY = [
+  'Goblins raid the farmlands, and something ancient stirs in the thornwood.',
+  'Caravans vanish beneath the dunes. The sand itself seems hungry.',
+  'A storm that never ends has swallowed the mountain pass.',
+  'The volcano wakes, and its forge-titan marches for your walls.',
+  'Lantern-lights in the swamp lure soldiers away. Few return.',
+  'The stars are falling — and one of them is guarding a throne.',
+];
+function themeDeck(theme, maxArena, rnd){
+  const pool = ALL_KEYS.filter(k => CARDS[k].arena <= maxArena && !CARDS[k].champion && CARDS[k].type !== 'wild');
+  const want = {swarm: k => (CARDS[k].count || 1) >= 2, air: k => CARDS[k].u && (CARDS[k].u.flying || CARDS[k].u.air),
+    tank: k => CARDS[k].u && (CARDS[k].u.hp >= 1000 || CARDS[k].u.targets === 'buildings')}[theme];
+  const core = want ? sshuffle(pool.filter(want), rnd).slice(0, 5) : [];
+  return core.concat(sshuffle(pool.filter(k => !core.includes(k)), rnd)).slice(0, 8);
+}
+function modObj(m){ const o = {list:[m]}; for (const k in m) if (!['id','name','icon','desc'].includes(k)) o[k] = m[k]; return o; }
+function advLevel(ch, n){
+  const rnd = seeded(ch*1000 + n*37 + 11);
+  const theme = n === 2 ? ['swarm','air','swarm','tank','swarm','air'][ch] : n === 4 ? 'tank' : null;
+  const L = {id:`${ch}-${n}`, ch, n, name:LEVEL_NAMES[ch][n-1], arena:ARENAS[ch].key,
+    aiLv: clamp(1 + ch*2 + Math.floor((n-1)/2), 1, MAX_LVL), aiKing: clamp(1 + ch*2 + Math.floor(n/2), 1, MAX_KING),
+    theme, deck:themeDeck(theme, Math.min(3, ch), rnd), boss: n === 5 ? BOSS_OF[ch] : null,
+    mod: n === 3 ? MODS[(ch*4 + 2) % MODS.length] : null, aiRegen: n === 4 ? 1.15 : 1,
+    reward:{gold: 80 + ch*60 + n*15, gems: n === 5 ? 25 + ch*10 : 3 + ch, chest: n === 5 ? ['golden','giant','magical','magical','epic','legendary'][ch] : null}};
+  L.desc = L.boss ? `Boss battle: ${CARDS[L.boss].name}. ${CARDS[L.boss].desc}.` : theme ? `The enemy fields a ${theme === 'air' ? 'flying' : theme} deck.` :
+    L.mod ? `Special rule: ${L.mod.icon} ${L.mod.name}: ${L.mod.desc}.` : n === 4 ? 'The enemy gains mana 15% faster.' : 'A straight fight.';
+  return L;
+}
+const ADV = ARENAS.map((a, ch) => [1,2,3,4,5].map(n => advLevel(ch, n)));
+SV.adv = SV.adv || {}; SV.advClaim = SV.advClaim || []; if (SV.advCh == null) SV.advCh = 0;
+const chapterOpen = ch => ch === 0 || (SV.adv[`${ch-1}-5`] || 0) > 0;
+const levelOpen = L => chapterOpen(L.ch) && (L.n === 1 || (SV.adv[`${L.ch}-${L.n-1}`] || 0) > 0);
+const chStars = ch => ADV[ch].reduce((a, L) => a + (SV.adv[L.id] || 0), 0);
+const STAR_CHESTS = [[8, 'golden'], [15, 'magical']];
+const advDot = () => ADV.some((lv, ch) => chapterOpen(ch) && STAR_CHESTS.some(([n]) => chStars(ch) >= n && !SV.advClaim.includes(`${ch}-${n}`)));
+
+function startLevel(L){
+  const lv = battleLevels();
+  for (const k of ALL_KEYS) lv.lv[1][k] = L.aiLv;
+  lv.kingLv[1] = L.aiKing;
+  matchCfg = {type:'adventure', level:L.id, mode:'classic', arena:L.arena, aiDeck:L.deck.slice(), boss:L.boss, bossLvl:L.aiLv,
+    aiRegen:L.aiRegen, mods: L.mod ? modObj(L.mod) : null, levels:lv,
+    foe: L.boss ? {name:CARDS[L.boss].name, av:CARDS[L.boss].icon} : {name:pick(FOE_NAMES), av:pick(FOE_AV)}};
+  start();
+}
+function advResult(win, b, res){
+  const L = ADV.flat().find(l => l.id === G.ctx.level);
+  if (!L || win !== 0){ res.adv = {lost:true}; return; }
+  const stars = b >= 3 ? 3 : b >= 2 ? 2 : 1, prev = SV.adv[L.id] || 0;
+  if (stars > prev) SV.adv[L.id] = stars;
+  res.adv = {stars, first:!prev, L};
+  if (!prev){
+    SV.gold += L.reward.gold; SV.gems += L.reward.gems;
+    if (L.reward.chest) popups.push({kind:'chest', type:L.reward.chest});
+    if (L.n === 5 && L.ch + 1 < ADV.length) popups.push({kind:'chapter', ch:L.ch + 1});
+  }
+}
+function renderAdventureTab(){
+  const ch = Math.min(SV.advCh, ADV.length - 1), A = ARENAS[ch], stars = chStars(ch);
+  const tabs = ARENAS.map((a, i) => `<button class="${i === ch ? 'on' : ''} ${chapterOpen(i) ? '' : 'locked'}" data-ch="${i}">${chapterOpen(i) ? a.icon : '🔒'}<small>${i+1}</small></button>`).join('');
+  const pos = [[22, 86], [68, 66], [30, 46], [72, 27], [48, 8]];
+  const nodes = ADV[ch].map((L, i) => {
+    const st = SV.adv[L.id] || 0, open = levelOpen(L), next = open && !st;
+    return `<button class="node ${L.boss ? 'boss' : ''} ${open ? '' : 'locked'} ${next ? 'next' : ''} ${st ? 'done' : ''}" data-lv="${L.id}" style="left:${pos[i][0]}%;top:${pos[i][1]}%">
+      <span class="ni">${!open ? '🔒' : L.boss ? CARDS[L.boss].icon : L.n}</span>
+      <span class="ns">${[1,2,3].map(k => k <= st ? '⭐' : '☆').join('')}</span><span class="nn">${L.name}</span></button>`;
+  }).join('');
+  const path = pos.map(([x, y]) => `${x},${y + 4}`).join(' ');
+  const chests = STAR_CHESTS.map(([n, t]) => {
+    const key = `${ch}-${n}`, got = SV.advClaim.includes(key), ok = stars >= n;
+    return `<div class="schest ${ok && !got ? 'ok' : ''}">${chestHTML(t, 'small')}<span>${n}⭐</span>${got ? '<span class="ok">✔</span>' : ok ? `<button class="btn sm go" data-sc="${key}" data-t="${t}">Open</button>` : ''}</div>`;
+  }).join('');
+  $('advBody').innerHTML = `<div class="seg chtabs">${tabs}</div>
+    <div class="chhead" style="--ac:${'#' + new THREE.Color(A.sky[1]).getHexString()}"><div class="chi">${A.icon}</div><div style="flex:1"><b>Chapter ${ch+1} · ${A.name}</b><br><small>${CHAPTER_STORY[ch]}</small></div><div class="chst">⭐ ${stars}/15</div></div>
+    <div class="schests">${chests}</div>
+    <div class="advmap" style="--ac:${'#' + new THREE.Color(A.hills[1]).getHexString()}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${path}" /></svg>${nodes}</div>
+    ${chapterOpen(ch) ? '' : `<p class="lockmsg" style="text-align:center">🔒 Defeat the boss of Chapter ${ch} to unlock.</p>`}`;
+}
+function levelModal(L){
+  const st = SV.adv[L.id] || 0, open = levelOpen(L);
+  const deck = L.deck.map(k => `<div class="lc" style="--r:${RARITY[CARDS[k].rarity].col}"><div class="icon">${CARDS[k].icon}</div><b>Lv${L.aiLv}</b></div>`).join('');
+  modal(`<div class="lvmodal"><div class="rar">Chapter ${L.ch+1} · Level ${L.n}${L.boss ? ' · BOSS' : ''}</div><h2>${L.name}</h2>
+    <div class="stars3">${[1,2,3].map(k => k <= st ? '⭐' : '☆').join('')}</div>
+    ${L.boss ? `<div class="bossprev"><span>${CARDS[L.boss].icon}</span><div><b>${CARDS[L.boss].name}</b><br><small>${CARDS[L.boss].desc} · ${Math.round(CARDS[L.boss].u.hp*lvMult(L.aiLv)).toLocaleString()} HP</small></div></div>` : ''}
+    <p>${L.desc}</p>
+    <h3>Enemy deck <small>King Lv ${L.aiKing}</small></h3><div class="lgrid">${deck}</div>
+    <p class="lockmsg">⭐ Win · ⭐⭐ win with 2+ crowns · ⭐⭐⭐ win with 3 crowns</p>
+    <div class="rr2">${st ? 'First-clear reward collected' : `First clear: 🪙 ${L.reward.gold} · 💎 ${L.reward.gems}${L.reward.chest ? ` · 🎁 ${CHESTS[L.reward.chest].name}` : ''}`}</div>
+    <div class="row mrow"><button class="btn go" id="lvGo" ${open ? '' : 'disabled'}>⚔️ ${st ? 'Replay' : 'Battle'}</button><button class="btn" data-close>Close</button></div></div>`,
+    close => { $('lvGo').onclick = () => { if (playerDeck.length !== 8){ toast('Your deck needs 8 cards'); return; } $('modal').hidden = true; startLevel(L); }; });
+}
+
+// ---- Royal Tournament: 8-player knockout ----
+const TOUR_ENTRY = 20;
+const TOUR_ROUNDS = ['Quarterfinal', 'Semifinal', 'Final'];
+const TOUR_REWARDS = [{gold:50}, {gold:150, chest:'silver'}, {gold:300, chest:'golden'}, {gold:600, gems:50, chest:'magical'}];
+SV.totals.tourWins = SV.totals.tourWins || 0;
+function enterTournament(){
+  const free = SV.tourDay !== dayKey();
+  if (!free && SV.gems < TOUR_ENTRY){ sfx('error'); toast('Not enough gems'); return; }
+  if (free) SV.tourDay = dayKey(); else SV.gems -= TOUR_ENTRY;
+  const names = shuffle(FOE_NAMES.slice()).slice(0, 7).map(n => ({name:n, av:pick(FOE_AV)}));
+  SV.tour = {field:[{name:SV.name, av:SV.avatar, you:true}].concat(names), round:0, out:false, done:false, path:[1, 2 + Math.floor(Math.random()*2), 4 + Math.floor(Math.random()*4)]};
+  save(); sfx('crown'); renderHub();
+}
+function startTourBattle(){
+  const T = SV.tour; if (!T || T.done) return;
+  const lv = battleLevels(), avg = Math.round(playerDeck.reduce((a, k) => a + cardLv(k), 0) / 8);
+  for (const k of ALL_KEYS) lv.lv[1][k] = clamp(avg + T.round, 1, MAX_LVL);
+  lv.kingLv[1] = clamp(SV.level + T.round, 1, MAX_KING);
+  const opp = T.field[T.path[T.round]];
+  matchCfg = {type:'tournament', mode:'classic', levels:lv, foe:{name:opp.name, av:opp.av}};
+  start();
+}
+function tourResult(win, res){
+  const T = SV.tour; if (!T) return;
+  if (win === 0){ T.round++; if (T.round >= 3){ T.done = true; SV.totals.tourWins++; res.tour = '🏆 CHAMPION!'; setTimeout(() => confetti(140), 900); } else res.tour = `Through to the ${TOUR_ROUNDS[T.round]}!`; }
+  else { T.out = true; T.done = true; res.tour = `Knocked out in the ${TOUR_ROUNDS[T.round]}`; }
+}
+function collectTournament(){
+  const r = TOUR_REWARDS[SV.tour.round]; SV.tour = null;
+  SV.gold += r.gold || 0; SV.gems += r.gems || 0; save();
+  if (r.chest) openChestUI(r.chest); else { sfx('crown'); toast(`+${r.gold} 🪙`); renderHub(); }
+}
+function tourHTML(){
+  const T = SV.tour, free = SV.tourDay !== dayKey();
+  const rw = TOUR_REWARDS.map((r, i) => `<span>${i === 3 ? '🏆' : TOUR_ROUNDS[i].slice(0, 2) + '.'} 🪙${r.gold}${r.gems ? ` 💎${r.gems}` : ''}${r.chest ? ' ' + CHESTS[r.chest].name.replace(' Chest','') : ''}</span>`).join('');
+  if (!T) return `<div class="chal tour"><b class="ct">🏆 Royal Tournament</b><small>8 kings, single elimination. Win 3 in a row to be crowned champion. Opponents grow stronger each round.</small>
+    <div class="tiers">${rw}</div><div class="row mrow"><button class="btn go" data-tour="enter">${free ? 'Enter · FREE today' : `Enter · 💎 ${TOUR_ENTRY}`}</button></div></div>`;
+  const alive = new Set([0]); for (let r = 0; r < T.round; r++) alive.add(T.path[r]);
+  const col = (r, idxs) => `<div class="bcol"><small>${['QF','SF','Final','Champion'][r]}</small>${idxs.map(i => { const p = T.field[i]; return `<div class="bslot ${p.you ? 'you' : ''} ${i === T.path[T.round] && !T.done ? 'opp' : ''}">${p.av} ${p.name}</div>`; }).join('')}</div>`;
+  const bracket = `<div class="bracket">${col(0, [0,1,2,3,4,5,6,7])}
+    ${col(1, T.round >= 1 ? [0, T.path[1], T.path[2]] : [])}${col(2, T.round >= 2 ? [0, T.path[2]] : [])}${col(3, T.round >= 3 ? [0] : [])}</div>`;
+  const status = T.done ? (T.out ? `Knocked out in the ${TOUR_ROUNDS[T.round]}.` : '🏆 You are the champion!') : `${TOUR_ROUNDS[T.round]} vs ${T.field[T.path[T.round]].av} ${T.field[T.path[T.round]].name}`;
+  return `<div class="chal tour"><b class="ct">🏆 Royal Tournament</b><div class="tiers">${rw}</div>${bracket}<b>${status}</b>
+    <div class="row mrow">${T.done ? '<button class="btn go" data-tour="collect">🎁 Collect rewards</button>' : '<button class="btn go" data-tour="battle">⚔️ Fight</button>'}</div></div>`;
+}
+
+// ---- card lore ----
+const LORE = {
+  squire:'Every knight started here: one sword, one shield, too much courage.', rangers:'They argue about who shot first. They never miss.',
+  golem:'Carved from a mountain that wanted to go for a walk.', goblins:'Three blades, zero plans, endless enthusiasm.',
+  pyro:'Lost his eyebrows years ago. Has never once regretted it.', bats:'They sleep all day and settle scores all night.',
+  drake:'Hatched in a hearth, raised on coal, loyal to the warmth.', bull:'Saw a red banner once. Has been charging ever since.',
+  bones:'Eight old soldiers who never got the message the war ended.', cannon:'Built by a dwarf who hated stairs and loved noise.',
+  fireball:'The wizards’ favourite answer to every question.', shock:'A gentle reminder from the sky to stand still.',
+  frost:'Winter, folded small enough to throw.', mender:'Talks to the trees. The trees, apparently, talk back.',
+  bomber:'Lit fuse, short temper, long throwing arm.', spire:'The longer it stares, the angrier it gets.',
+  treant:'A grove that decided it had stood still for long enough.', storm:'Wherever she walks, the clouds follow to listen.',
+  reaper:'Asks politely once. Only once.', paladin:'Carries the dawn on her shield and dares the night to argue.',
+  wild:'The dice decide. The dice are rarely boring.', imps:'Small, red, and very proud of their pointy sticks.',
+  shieldwall:'They do not move. You will.', sprites:'Tiny sparks with a big finish.', pikemen:'Reach is a kind of courage.',
+  volley:'A hundred arrows, one shared opinion.', watchtower:'Someone has to keep watch. He volunteered loudly.',
+  monk:'Achieved inner peace. Shares outer pain.', lancer:'Gallop first, aim later, apologise never.',
+  spring:'Its waters taste of mint and second chances.', mortar:'Cannot hit what is close. Does not care.',
+  gargoyles:'Sat on a cathedral for six hundred years. Ready to stretch their wings.', necro:'Never lonely. Never short of help.',
+  poison:'A green fog that smells faintly of regret.', quicksand:'The desert’s way of saying “stay a while.”',
+  balloon:'Floats gently. Drops ungently.', berserker:'Dizzy? Never. Everyone else is just spinning.',
+  phoenix:'Every ending is a nap.', weaver:'Knits frost into every thread of the wind.', wyrm:'Born in the volcano’s heart; it took six friends along.',
+  dancer:'Moves like a rumour: everywhere at once, gone before you notice.', matriarch:'The mountains bow when she passes.',
+};
+
+// ---- wiring ----
+$('advBody').onclick = ev => {
+  audioInit();
+  const t = ev.target.closest('[data-ch]');
+  if (t){ const i = +t.dataset.ch; SV.advCh = i; save(); sfx('select'); renderHub(); return; }
+  const sc = ev.target.closest('[data-sc]');
+  if (sc){ if (SV.advClaim.includes(sc.dataset.sc)) return; SV.advClaim.push(sc.dataset.sc); save(); openChestUI(sc.dataset.t); return; }
+  const n = ev.target.closest('[data-lv]');
+  if (n){ const L = ADV.flat().find(l => l.id === n.dataset.lv); if (!levelOpen(L)){ sfx('error'); toast('Beat the previous level first'); return; } sfx('select'); levelModal(L); }
+};
+$('tab-events').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-tour]'); if (!b) return;
+  audioInit();
+  if (b.dataset.tour === 'enter') enterTournament();
+  else if (b.dataset.tour === 'battle') startTourBattle();
+  else collectTournament();
+});
+ACH.push(
+  {id:'adv1', name:'Adventurer', desc:'Defeat the Bramble King', icon:'🗺️', fn:() => (SV.adv['0-5'] || 0) ? 1 : 0, goal:1, gems:20},
+  {id:'advAll', name:'Hero of the Realm', desc:'Defeat all 6 bosses', icon:'🐉', fn:() => BOSS_OF.filter((b, ch) => SV.adv[`${ch}-5`]).length, goal:6, gems:150},
+  {id:'stars90', name:'Star Collector', desc:'Earn all 90 adventure stars', icon:'🌟', fn:() => ADV.reduce((a, l, ch) => a + chStars(ch), 0), goal:90, gems:200},
+  {id:'tour1', name:'Tournament Champion', desc:'Win a Royal Tournament', icon:'🏆', fn:() => SV.totals.tourWins, goal:1, gems:40},
+);
+
 // ===== Menu =====
 function buildMenu(){
   fixDeck();
@@ -4733,7 +5025,8 @@ function start(){
   saveDeck();
   document.getElementById('menu').hidden = true;
   document.getElementById('end').hidden = true;
-  if (builtArena !== settings.arena) buildArena(arenaByKey(settings.arena));
+  const ar = (matchCfg && matchCfg.arena) || settings.arena;
+  if (builtArena !== ar) buildArena(arenaByKey(ar));
   emoteBar.hidden = true; $('title').hidden = true;
   document.body.classList.remove('in-menu');
   newGame(); resize(); setHudNames(); music('battle'); tutorialStart();
@@ -4742,7 +5035,7 @@ function start(){
   if (G.mods.list.length) setTimeout(() => toast('🌀 ' + G.mods.list.map(m => `${m.icon} ${m.desc}`).join(' · ')), 3300);
 }
 document.getElementById('startBtn').onclick = ()=>{ matchCfg = null; start(); };
-document.getElementById('againBtn').onclick = ()=>{ showMenu((G && G.ctx && (G.ctx.type === 'challenge' || G.ctx.type === 'event')) ? 'events' : 'battle'); };
+document.getElementById('againBtn').onclick = ()=>{ showMenu((G && G.ctx && ['challenge','event','tournament'].includes(G.ctx.type)) ? 'events' : (G && G.ctx && G.ctx.type === 'adventure') ? 'adventure' : 'battle'); };
 
 // ===== Main loop =====
 let last = performance.now(), acc = 0, hudT = 0;
