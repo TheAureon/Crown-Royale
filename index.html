@@ -486,6 +486,13 @@
   .help{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
   #endTitle{font-size:40px;margin:0;text-align:center}
   #endSub{text-align:center;color:var(--muted);margin:6px 0 0}
+  #end:not([hidden]) #endTitle{animation:stamp .5s cubic-bezier(.2,1.8,.4,1) both}
+  @keyframes stamp{from{transform:scale(2.6) rotate(-6deg);opacity:0}}
+  #endCrowns .ec{display:inline-block;animation:crownpop .45s cubic-bezier(.2,1.8,.4,1) both;animation-delay:calc(.25s + var(--i)*.15s)}
+  #end:not([hidden]) #endRewards .rr{animation:rrin .35s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.5s + var(--i)*.11s)}
+  @keyframes rrin{from{transform:translateX(-36px) scale(.9);opacity:0}}
+  #endHi{text-align:center;font-weight:800;font-size:17px;color:var(--gold);margin:0 0 4px;animation:tpulse 1.4s ease-in-out infinite}
+  #endHi.sad{color:#fca5a5}
   #endCrowns{text-align:center;font-size:30px;margin:12px 0}
 </style>
 </head>
@@ -528,6 +535,7 @@
       <button class="btn" id="gfxBtn"></button>
       <button class="btn" id="layoutBtn"></button>
       <button class="btn" id="fsSet"></button>
+      <button class="btn" id="hapBtn"></button>
     </div>
     <details class="help" open><summary>How to play</summary>
       Drag a card onto your (bottom) half of the arena, or tap a card then tap the arena. Cards cost mana, which refills over time.
@@ -633,6 +641,7 @@
   <div class="panel">
     <p id="endTitle">Victory!</p>
     <div id="endCrowns"></div>
+    <p id="endHi" hidden></p>
     <div id="endRewards"></div>
     <div id="endStats"></div>
     <p id="endSub"></p>
@@ -832,7 +841,7 @@ function newGame(){
   G = {
     ctx:cfg, myDeck, cardUse:{}, towerTroop: AUTOPLAY ? ['archer','archer'] : [SV.troop || 'archer', aiTroopPick()],
     zones:[], pickups:[], hazards:[], loot:{gold:0, gems:0}, mods: cfg.mods || (mode === 'chaos' ? rollMods(2) : {list:[]}), bossKey: cfg.boss || null, bossLvl: cfg.bossLvl || 1, foe: cfg.foe || null, evT: mode === 'chaos' ? 14 : 30 + Math.random()*15,
-    mode, stats:[{played:0, mana:0, towerDmg:0, kills:0, spells:0}, {played:0, mana:0, towerDmg:0, kills:0, spells:0}], emotes:[],
+    mode, stats:[{played:0, mana:0, towerDmg:0, kills:0, spells:0, combo:0}, {played:0, mana:0, towerDmg:0, kills:0, spells:0, combo:0}], combo:[{n:0, t:-9}, {n:0, t:-9}], emotes:[],
     ...(AUTOPLAY ? {} : (cfg.levels || battleLevels())),
     t: 0, over:false, overtime:false, ents:[], projs:[], fx:[],
     mana: mode==='rush' ? [7,7] : [5,5], crowns:[0,0], hands:[mkHand(myDeck), mkHand(aiDeck)],
@@ -1276,11 +1285,12 @@ function processDeaths(){
         G.crowns[other] = Math.min(3, G.crowns[other]+1);
         wakeKing(kingOf(e.team));
       }
+      if (G.crowns[1] > G.crowns[0]) G.wasBehind = true;
       emit('towerfall', e.x, e.y, {team:e.team, king:e.kind==='king', r:e.radius});
       if (e.kind === 'king' || G.overtime || G.mode === 'sudden') ending = true;
     } else if (e.hatched){ continue;
     } else {
-      if (!e.kamikazed) G.stats[1-e.team].kills++;
+      if (!e.kamikazed){ G.stats[1-e.team].kills++; comboKill(1-e.team, e.x, e.y); }
       if (e.deathDmg) blasts.push(e);
       if (e.deathSpawn) for (let i=0;i<e.deathSpawn.n;i++){
         const a = i/e.deathSpawn.n*Math.PI*2;
@@ -1290,8 +1300,17 @@ function processDeaths(){
     } if (!e.isTower && !e.hatched) emit('die', e.x, e.y, {team:e.team, flying:e.flying, r:e.radius, building:e.isBuilding});
   }
   G.ents = G.ents.filter(e=>e.hp>0);
+  for (const C of G.combo) if (C.dirty){ C.dirty = false; if (C === G.combo[0] && C.n >= 3) emit('combo', C.x, C.y, {n:C.n}); }
   for (const e of blasts){ splashAt(e.team, e.x, e.y, e.deathDmg.r, e.deathDmg.dmg, false); emit('impact', e.x, e.y, {r:e.deathDmg.r, kind:'bomb', h:0.3}); shake = Math.max(shake, 0.3); }
   if (ending) endGame();
+}
+
+// Kills by the same side within 1.6s of each other chain into a combo (TRIPLE KILL, RAMPAGE ×5, ...)
+function comboKill(team, x, y){
+  const C = G.combo[team];
+  if (G.t - C.t > 1.6) C.n = 0;
+  C.n++; C.t = G.t; C.x = x; C.y = y; C.dirty = true;
+  G.stats[team].combo = Math.max(G.stats[team].combo, C.n);
 }
 
 function step(dt){
@@ -3072,6 +3091,15 @@ function drawOverlay(){
     else otext(f.text + (big ? '!' : ''), sx, sy, size, f.color || (big ? '#ffd23f' : mag >= 150 ? '#fff3c4' : '#fff'), '900');
     octx.globalAlpha = 1;
   }
+  for (const f of G.fx){
+    if (f.type !== 'combo') continue;
+    const k = f.t/f.max, pop = k < 0.12 ? 1.9 - (k/0.12)*0.9 : 1 + Math.sin(k*22)*0.03*(1-k);
+    const [sx, sy] = project(f.x, 2.8 + k*1.2, f.y);
+    const size = Math.max(18, pxPerTile(f.x,0,f.y)*(0.62 + Math.min(0.5, f.n*0.05))) * pop;
+    octx.globalAlpha = k > 0.7 ? (1-k)/0.3 : 1;
+    otext(f.text, sx, sy, size, f.n >= 8 ? '#ff4d6d' : f.n >= 5 ? '#ff9f1c' : '#ffd23f', '900');
+    octx.globalAlpha = 1;
+  }
 }
 
 let pointer = {x:0, y:0, over:false, dragging:false};
@@ -3149,7 +3177,7 @@ function updateParticles(dt){
 function clearParticles(){ for (const p of PARTS){ partGroup.remove(p.m); PFREE.push(p.m); } PARTS.length = 0; }
 
 // ===== Audio (synthesized, no assets) =====
-const AU = { ctx:null, master:null, noise:null, v:1, last:{} };
+const AU = { ctx:null, master:null, noise:null, v:1, p:1, last:{} };
 function audioInit(){
   try {
     if (!AU.ctx){
@@ -3165,8 +3193,9 @@ function audioInit(){
 function tone(freq, dur, o={}){
   const c = AU.ctx, t = c.currentTime + (o.delay||0);
   const osc = c.createOscillator(), g = c.createGain();
+  freq *= AU.p;
   osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(freq, t);
-  if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq + o.slide), t + dur);
+  if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq + o.slide*AU.p), t + dur);
   const v = (o.vol ?? 0.2) * AU.v;
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.attack||0.006));
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -3176,8 +3205,9 @@ function noise(dur, o={}){
   const c = AU.ctx, t = c.currentTime + (o.delay||0);
   const src = c.createBufferSource(); src.buffer = AU.noise; src.loop = true;
   const f = c.createBiquadFilter(); f.type = o.type || 'bandpass'; f.Q.value = o.q || 1;
-  f.frequency.setValueAtTime(o.freq || 1000, t);
-  if (o.slide) f.frequency.exponentialRampToValueAtTime(Math.max(40, (o.freq||1000) + o.slide), t + dur);
+  const ff = (o.freq || 1000)*AU.p;
+  f.frequency.setValueAtTime(ff, t);
+  if (o.slide) f.frequency.exponentialRampToValueAtTime(Math.max(40, ff + o.slide*AU.p), t + dur);
   const g = c.createGain(), v = (o.vol ?? 0.2) * AU.v;
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.attack||0.005));
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -3213,13 +3243,21 @@ const SFX = {
   select:   ()=>{ tone(760,0.04,{type:'triangle',vol:.07}); },
   error:    ()=>{ tone(150,0.16,{type:'square',vol:.07}); },
   wake:     ()=>{ tone(98,0.7,{type:'sawtooth',vol:.1,slide:70}); noise(0.5,{freq:400,q:0.8,vol:.08}); },
+  // multi-kill chime: climbs a major scale with every extra kill in the chain
+  combo:    ()=>{ const n = Math.min(12, AU.combo||3), st = [0,2,4,5,7,9,11,12,14,16,17,19,21][n-3] ?? 21, f = 523*Math.pow(2, st/12);
+              tone(f,0.18,{type:'triangle',vol:.13}); tone(f*1.5,0.28,{type:'triangle',vol:.1,delay:.06}); tone(f*2,0.35,{type:'sine',vol:.07,delay:.12}); if (n >= 5) noise(0.25,{freq:6000,type:'highpass',vol:.06,delay:.05}); },
+  reveal:   ()=>{ tone(880,0.06,{type:'triangle',vol:.08}); noise(0.05,{freq:3000,q:2,vol:.06}); },
+  stamp:    ()=>{ tone(70,0.3,{vol:.4,slide:-25}); noise(0.18,{freq:400,type:'lowpass',vol:.3}); },
 };
+// Small random pitch drift on sounds that repeat a lot, so 40 arrow hits don't sound like one sample on loop
+const VARY = {hit:.14, bighit:.1, arrow:.16, die:.18, land:.12, impact:.1, cannon:.1, throw:.14, deploy:.08, fire:.1, beam:.1, select:.06};
 function sfx(name, vol=1, gap=0.04){
   if (!settings.sound || !AU.ctx || AUTOPLAY || AU.mute || !SFX[name]) return;
   const now = AU.ctx.currentTime;
   if (AU.last[name] && now - AU.last[name] < gap) return;
-  AU.last[name] = now; AU.v = vol;
+  AU.last[name] = now; AU.v = vol; AU.p = VARY[name] ? 1 + (Math.random()-.5)*VARY[name] : 1;
   try { SFX[name](); } catch(e){}
+  AU.p = 1;
 }
 
 // ===== Game events → sound, particles, shake, banners =====
@@ -3234,6 +3272,7 @@ function emitInner(type, x, y, o){
   switch (type){
     case 'deploy':
       if (o.type !== 'spell') sfx('deploy', o.team===0 ? 1 : 0.5);
+      if (o.team === 0) buzz(8);
       if (o.key === 'fireball') sfx('fire', 1);
       break;
     case 'land':
@@ -3264,7 +3303,7 @@ function emitInner(type, x, y, o){
     case 'fireball':
       burst(x, 0.4, y, 34, {color:[0xf97316, 0xfde047, 0xef4444, 0xfb923c], glow:true, speed:7, up:6, gravity:12, life:0.7, size:0.18, spread:1});
       burst(x, 0.6, y, 12, {color:[0x6b7280, 0x4b5563, 0x9ca3af], speed:1.5, up:1.5, gravity:-1, life:1.3, size:0.6, grow:true, spread:1.5});
-      shake = Math.max(shake, 0.45); sfx('explosion'); hitStop(0.06); fovKick(2.2); screenFlash('#ffb347', 0.18);
+      shake = Math.max(shake, 0.45); sfx('explosion'); hitStop(0.06); fovKick(2.2); screenFlash('#ffb347', 0.18); buzz(35);
       break;
     case 'shock':
       burst(x, 0.5, y, 22, {color:[0x7dd3fc, 0xffffff, 0x38bdf8], glow:true, speed:6, up:3, gravity:4, life:0.35, size:0.08, spread:2});
@@ -3291,7 +3330,7 @@ function emitInner(type, x, y, o){
       burst(x, 1.5, y, 60, {color:STONE.concat([TEAM_HEX[o.team]]), speed:6, up:8, gravity:14, life:1.4, size:0.32, spread:o.r*1.6, spreadY:2});
       burst(x, 1.0, y, 16, {color:[0x9ca3af, 0x78716c, 0xd6d3d1], speed:1.8, up:1.5, gravity:-0.6, life:1.8, size:1.0, grow:true, spread:o.r*2});
       shake = Math.max(shake, o.king ? 1.1 : 0.8);
-      sfx('towerfall'); hitStop(o.king ? 0.14 : 0.1); fovKick(o.king ? 7 : 4.5); screenFlash('#fff', o.king ? 0.75 : 0.5);
+      sfx('towerfall'); buzz(o.king ? [70, 40, 140] : [45, 30, 70]); hitStop(o.king ? 0.14 : 0.1); fovKick(o.king ? 7 : 4.5); screenFlash('#fff', o.king ? 0.75 : 0.5);
       if (o.king) slowMo(1.3);
       crownFly(x, y, 1 - o.team, o.king ? 3 : 1);
       if (!G.demo) setTimeout(()=>sfx(o.team===1 ? 'crown' : 'ouch'), 350);
@@ -3301,8 +3340,17 @@ function emitInner(type, x, y, o){
         if (!AUTOPLAY && !G.demo && Math.random() < 0.7) setTimeout(()=>emote(1, o.team === 1 ? pick(['😡','😭','🙀']) : pick(['😎','😂','👑'])), 900);
       }
       break;
+    case 'combo': {
+      const n = o.n, label = n >= 8 ? 'MASSACRE ×' + n : n >= 5 ? 'RAMPAGE ×' + n : n === 4 ? 'QUAD KILL!' : 'TRIPLE KILL!';
+      G.fx = G.fx.filter(f => f.type !== 'combo');
+      G.fx.push({type:'combo', x, y, t:0, max:1.3, text:label, n});
+      burst(x, 1.2, y, 10 + n*2, {color:[0xffd23f, 0xff7a3c, 0xffffff], glow:true, speed:3 + n*0.3, up:4, gravity:6, life:0.6, size:0.1});
+      AU.combo = n; sfx('combo', 1, 0.05);
+      if (n >= 5){ hitStop(0.04); fovKick(1.2 + Math.min(2, (n-5)*0.3)); shake = Math.max(shake, 0.12); }
+      buzz(n >= 5 ? [20, 30, 40] : 15);
+      break; }
     case 'kingwake':
-      sfx('wake', near); shake = Math.max(shake, 0.25);
+      sfx('wake', near); if (o.team === 0) buzz(25); shake = Math.max(shake, 0.25);
       if (o.team === 1) toast('Enemy king awakened! 👑');
       break;
     case 'count': banner(o.n > 0 ? String(o.n) : 'Fight!', o.n > 0 ? '#fff' : '#facc15'); sfx(o.n > 0 ? 'count' : 'go'); break;
@@ -3328,7 +3376,7 @@ function emitInner(type, x, y, o){
     case 'meteor':
       burst(x, 0.5, y, 44, {color:[0xff7a1a, 0xffd23f, 0xef4444, 0x57534e], glow:true, speed:8, up:7, gravity:12, life:0.8, size:0.2, spread:1.2});
       burst(x, 0.6, y, 14, {color:[0x6b7280, 0x4b5563], speed:1.6, up:1.6, gravity:-1, life:1.5, size:0.7, grow:true, spread:1.6});
-      shake = Math.max(shake, 0.7); sfx('explosion'); sfx('towerfall', 0.4); hitStop(0.07); fovKick(3); screenFlash('#ff8a3c', 0.3); break;
+      shake = Math.max(shake, 0.7); sfx('explosion'); sfx('towerfall', 0.4); buzz(50); hitStop(0.07); fovKick(3); screenFlash('#ff8a3c', 0.3); break;
     case 'bolt':
       G.fx.push({type:'strike', x, y, t:0, max:0.35});
       burst(x, 0.3, y, 18, {color:[0xfde047, 0xffffff], glow:true, speed:4, up:3, gravity:5, life:0.4, size:0.09, spread:0.6});
@@ -3397,6 +3445,7 @@ function banner(text, color='#fff', cls=''){
 const J = {hitStop:0, slowT:0, fov:0, dangerT:0};
 const juiceOn = () => !AUTOPLAY && G && !G.demo;
 function hitStop(t){ if (juiceOn()) J.hitStop = Math.max(J.hitStop, t); }
+function buzz(p){ if (juiceOn() && settings.haptics !== false && navigator.vibrate) try { navigator.vibrate(p); } catch(e){} }
 function slowMo(t){ if (juiceOn()) J.slowT = Math.max(J.slowT, t); }
 function fovKick(f){ if (juiceOn()) J.fov = Math.max(J.fov, f); }
 function screenFlash(color='#fff', a=0.55){
@@ -3539,7 +3588,7 @@ function tryDeployAt(x,y){
   const cel = cardsEl.children[G.sel], crect = cel && cel.getBoundingClientRect(), cicon = cel && cel.querySelector('.icon') ? cel.querySelector('.icon').outerHTML : '';
   const res = playCard(0, G.sel, x, y);
   if (res === 'ok') flyCard(crect, cicon, x, y);
-  else if (cel){ cel.classList.remove('nope'); void cel.offsetWidth; cel.classList.add('nope'); }
+  else if (cel){ cel.classList.remove('nope'); void cel.offsetWidth; cel.classList.add('nope'); buzz([10, 40, 10]); }
   if (res==='ok'){ G.sel = -1; tutorialAdvance(); }
   else if (res==='mana'){ toast('Not enough mana'); sfx('error'); }
   else if (res==='zone'){ toast("Can't deploy there"); sfx('error'); }
@@ -3587,7 +3636,10 @@ function endGame(){
   const title = win === 0 ? 'Victory! 🏆' : win === 1 ? 'Defeat' : 'Draw';
   document.getElementById('endTitle').textContent = title;
   const fn = G.foe ? G.foe.name : 'Foe';
-  document.getElementById('endCrowns').innerHTML = `<span style="color:#93c5fd">${SV.name} ${'👑'.repeat(b)||'—'}</span> &nbsp;vs&nbsp; <span style="color:#fca5a5">${'👑'.repeat(r)||'—'} ${fn}</span>`;
+  const crownsHTML = (n, d) => n ? Array.from({length:n}, (_, i) => `<span class="ec" style="--i:${i + d}">👑</span>`).join('') : '—';
+  document.getElementById('endCrowns').innerHTML = `<span style="color:#93c5fd">${SV.name} ${crownsHTML(b, 0)}</span> &nbsp;vs&nbsp; <span style="color:#fca5a5">${crownsHTML(r, b)} ${fn}</span>`;
+  const hi = AUTOPLAY ? null : endHighlight(win, b, r), hiEl = document.getElementById('endHi');
+  hiEl.hidden = !hi; if (hi){ hiEl.textContent = hi[0]; hiEl.className = hi[1]; }
   document.getElementById('endSub').textContent = (G.tiebreaker ? 'Decided by tiebreaker · ' : '') + `Match time ${Math.floor(G.t/60)}:${String(Math.floor(G.t%60)).padStart(2,'0')}`;
   window.__result = {blue:b, red:r, t:G.t, win};
   let delta = 0;
@@ -3624,15 +3676,37 @@ function endGame(){
     for (const q of rw.quests) R.push(`<div class="rr gold">📜 Quest done: ${q}<b>✔</b></div>`);
     if (profile.streak > 1 && win === 0) R.push(`<div class="rr">🔥 Win streak<b>${profile.streak}</b></div>`);
     for (const a of newly) R.push(`<div class="rr gold">${a.icon} New arena<b>${a.name}</b></div>`);
-    document.getElementById('endRewards').innerHTML = R.join('');
+    document.getElementById('endRewards').innerHTML = R.map((h, i) => h.replace('<div class="rr', `<div style="--i:${i}" class="rr`)).join('');
   } else document.getElementById('endRewards').innerHTML = '';
   const S = G.stats, row = (label, k, f=(x)=>Math.round(x)) => `<span>${label}</span><span class="b">${f(S[0][k])}</span><span class="r">${f(S[1][k])}</span>`;
   document.getElementById('endStats').innerHTML = '<span class="h">Stats</span><span class="h b">You</span><span class="h r">Foe</span>'
-    + row('Cards played', 'played') + row('Mana spent', 'mana') + row('Tower damage', 'towerDmg') + row('Troops defeated', 'kills');
+    + row('Cards played', 'played') + row('Mana spent', 'mana') + row('Tower damage', 'towerDmg') + row('Troops defeated', 'kills') + row('Best combo', 'combo');
   setTimeout(()=>sfx(win===0 ? 'win' : win===1 ? 'lose' : 'horn'), 500);
   if (win === 0) setTimeout(() => confetti(90), 700);
   banner(win===0 ? 'Victory!' : win===1 ? 'Defeat' : 'Draw', win===0 ? '#facc15' : win===1 ? '#fca5a5' : '#fff');
-  setTimeout(()=>{ document.getElementById('end').hidden = false; }, 1600);
+  setTimeout(()=>{
+    document.getElementById('end').hidden = false;
+    if (AUTOPLAY) return;
+    sfx('stamp', 1, 0);
+    // each reward row slides in with its own tick (gold rows ring brighter), then the highlight line lands
+    document.querySelectorAll('#endRewards .rr').forEach((row, i) => setTimeout(() => sfx('reveal', row.classList.contains('gold') ? 1.6 : 0.8, 0), 500 + i*110));
+  }, 1600);
+}
+// One headline line for the end screen: brag about a great win, or show how close a loss was
+function endHighlight(win, b, r){
+  const towers = t => G.ents.filter(e => e.isTower && e.team === t && e.hp > 0);
+  if (win === 0){
+    const king = towers(0).find(e => e.kind === 'king');
+    if (b === 3 && r === 0) return ['💯 Flawless three-crown!', ''];
+    if (G.wasBehind) return ['🔥 Comeback win!', ''];
+    if (king && king.hp/king.maxHp < 0.15) return [`😅 Clutch! Your king held on with ${Math.ceil(king.hp)} HP`, ''];
+    if (b === 3) return ['👑 Three-crown win!', ''];
+    if (G.stats[0].combo >= 5) return [`💥 ${G.stats[0].combo}-kill combo!`, ''];
+    return null;
+  }
+  const weak = towers(1).sort((a, c) => a.hp/a.maxHp - c.hp/c.maxHp)[0];
+  if (weak && weak.hp/weak.maxHp < 0.3) return [`😤 So close! Their ${weak.kind === 'king' ? 'king' : 'tower'} had only ${Math.ceil(weak.hp)} HP left`, 'sad'];
+  return null;
 }
 
 // ===== Progression: collection, King Level, chests, quests, shop, trophy road =====
@@ -4975,6 +5049,7 @@ function refreshSettings(){
   for (const id of ['sndBtn','sndBtn2']) document.getElementById(id).textContent = settings.sound ? '🔊 Sound: On' : '🔇 Sound: Off';
   for (const id of ['gfxBtn','gfxBtn2']) document.getElementById(id).textContent = settings.hq ? '✨ Graphics: High' : '⚡ Graphics: Fast';
   document.getElementById('musBtn').textContent = settings.music ? '🎵 Music: On' : '🎵 Music: Off';
+  const hb = document.getElementById('hapBtn'); hb.hidden = !navigator.vibrate; hb.textContent = settings.haptics !== false ? '📳 Vibration: On' : '📳 Vibration: Off';
   document.getElementById('layoutBtn').textContent = '🖥️ Layout: ' + ({auto:'Auto', phone:'Phone', desk:'Desktop'})[settings.layout || 'auto'];
   document.getElementById('fsSet').textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '⛶ Exit fullscreen' : '⛶ Fullscreen';
 }
@@ -4986,6 +5061,7 @@ function applyGraphics(){
 }
 for (const id of ['sndBtn','sndBtn2']) document.getElementById(id).onclick = ()=>{ settings.sound = !settings.sound; saveJSON('cs_settings', settings); audioInit(); refreshSettings(); sfx('select'); };
 for (const id of ['gfxBtn','gfxBtn2']) document.getElementById(id).onclick = ()=>{ settings.hq = !settings.hq; saveJSON('cs_settings', settings); applyGraphics(); refreshSettings(); };
+document.getElementById('hapBtn').onclick = ()=>{ settings.haptics = settings.haptics === false; saveJSON('cs_settings', settings); refreshSettings(); sfx('select'); if (settings.haptics && navigator.vibrate) navigator.vibrate(20); };
 function setPaused(v){
   if (!G || G.over) return;
   G.paused = v; G.sel = -1;

@@ -108,6 +108,10 @@ Open `index.html` in any modern browser with WebGL. On a laptop or desktop it sw
 
 - Synthesized sound effects (no audio files), screen shake, particles and death animations
 - Game feel: hit-stop on big impacts, slow motion when a king tower falls, camera zoom punches, screen flashes, crowns that fly into the score, squash and stretch on landing, hit flinches, damage trails on health bars, big golden damage numbers, smoking and burning towers, footstep dust, cards that fly from your hand, affordable-card glints, an urgent timer, an overtime glow, confetti, chest light rays and rolling currency counters
+- Multi-kill combos: kills within 1.6s of each other chain into TRIPLE KILL, QUAD KILL, RAMPAGE ×N and MASSACRE ×N callouts with a chime that climbs the scale (best combo shows in the end stats)
+- Small random pitch drift on repeated sounds (hits, arrows, deaths, landings) so big fights don't sound like one sample on loop
+- Phone vibration on deploys, big spells, tower falls and combos (Settings → Vibration; hidden where the browser doesn't support it)
+- End screen that stamps in: the title slams down, crowns pop in one by one, reward rows slide in with a tick each, and a headline line calls out a flawless/comeback/clutch win or how close a loss was ("So close! Their king had only 360 HP left")
 - 3-2-1 intro countdown, last-10-seconds countdown, and "2× Mana" / overtime banners
 - Trophies, win/loss record and win streaks, saved in the browser
 - Pause menu (button, `Esc` or `P`; the game also pauses automatically when the tab is hidden) with a surrender option
