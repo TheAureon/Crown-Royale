@@ -80,6 +80,12 @@ Open `index.html` in any modern browser with WebGL. On a laptop or desktop it sw
 - **Upgrading.** Collect copies from chests and the shop, then spend gold to upgrade a card (up to level 10, +8% stats per level). Upgrading also earns King XP.
 - **King Level.** Earn XP from battles, quests and upgrades. Each King Level makes your towers stronger, gives gold and gems, and unlocks new cards (levels 2–8).
 - **Chests.** There are 12 types: Wooden, Silver, Golden, Lucky (rolls 1–5 stars for better loot), Giant, Magical, Epic, Legendary, Champion, Mega, Free and Crown. Winning earns a chest if one of your 4 slots is free. Chests take real time to unlock (one at a time), or you can open them right away with gems. There's also a free chest every hour, a Crown Chest after every 10 crowns, and Golden, Giant, Magical and Legendary chests in the shop. Higher arenas add new cards to the drops.
+- **First win of the day.** Your first win each day pays bonus gold and 5 gems. The Battle tab shows it waiting, or counts down to the next one.
+- **Win streaks.** Flames next to your name in battle (🔥, then 🔥🔥 at 5 and 🔥🔥🔥 at 10). The end screen shows the streak's trophy bonus, and streaks of 3, 5, 10, 15 and 20 pay gems.
+- **Rematch.** After a ladder or event battle, Rematch starts the next one straight from the end screen.
+- **Next-win teaser.** After a loss, the end screen shows what your next win would earn (a chest if a slot is free, and the first-win bonus if it's still waiting).
+- **Chest ready alerts.** A dot on the Battle tab, a count in the browser tab title ("(2) 🎁 Crown Siege") and a toast when a chest finishes unlocking.
+- **Card level-up ceremony.** Upgrading a card shows the level ticking over, each stat counting up and a "+8% power" stamp.
 - **Daily.** 3 daily quests (with a bonus chest for finishing all three), a daily gift with a 7-day streak, and daily shop deals.
 - **Trophy Road.** Rewards at trophy milestones.
 - **Matchmaking.** The opponent's card and tower levels rise with your trophies.
