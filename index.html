@@ -84,6 +84,7 @@
   .slot b.open,.mini b.open{color:#1b1f2e;background:var(--gold);border-radius:6px;padding:1px 6px}
   .slot b.tap{color:#86efac}
   #freeRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  #freeRow .mini.fw{grid-column:1 / -1;order:-1;cursor:default}
   .mini{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:8px;font-size:12px;cursor:pointer}
   .mini small{color:var(--muted)} .mini > div:nth-child(2){flex:1}
   .chest{--c:#c5ccd6;position:relative;width:54px;height:44px;flex:none}
@@ -493,6 +494,17 @@
   @keyframes rrin{from{transform:translateX(-36px) scale(.9);opacity:0}}
   #endHi{text-align:center;font-weight:800;font-size:17px;color:var(--gold);margin:0 0 4px;animation:tpulse 1.4s ease-in-out infinite}
   #endHi.sad{color:#fca5a5}
+  .endBtns{justify-content:center;gap:8px;margin-top:14px}.endBtns .btn{margin-top:0;flex:1}
+  #rematchBtn{animation:tpulse 1.6s ease-in-out infinite}
+  #endRewards .rr.tease{box-shadow:0 0 0 2px #60a5fa;color:#bfdbfe}
+  .mini.fw .gi{font-size:26px;filter:grayscale(1);opacity:.5}.mini.fw.on .gi{filter:none;opacity:1;animation:wig 1.2s ease-in-out infinite}
+  .mini.fw.on{box-shadow:0 0 0 2px var(--gold)}
+  .luc{text-align:center}
+  .lucard{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:14px 22px;border-radius:14px;border:3px solid var(--r);background:#2a3050;box-shadow:0 0 30px var(--r);animation:stamp .5s cubic-bezier(.2,1.8,.4,1) both}
+  .lucard .bigicon{font-size:64px}
+  .lulv{font-size:26px;font-weight:900;margin:12px 0 6px}.lulv span{display:inline-block;color:var(--gold)}.lulv.up span{animation:bumpk .45s cubic-bezier(.2,1.8,.4,1)}
+  .lust{margin:0 auto}.lust tr{animation:rrin .35s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.7s + var(--i)*.22s)}
+  .lustamp{display:inline-block;margin:12px 0 4px;padding:4px 14px;border:3px solid var(--gold);border-radius:10px;color:var(--gold);font-weight:900;font-size:20px;transform:rotate(-6deg);animation:stamp .4s cubic-bezier(.2,1.8,.4,1) both;animation-delay:1.3s}
   #endCrowns{text-align:center;font-size:30px;margin:12px 0}
 </style>
 </head>
@@ -645,7 +657,7 @@
     <div id="endRewards"></div>
     <div id="endStats"></div>
     <p id="endSub"></p>
-    <button class="btn go" id="againBtn">Continue</button>
+    <div class="row endBtns"><button class="btn" id="rematchBtn" hidden>⚔️ Rematch</button><button class="btn go" id="againBtn">Continue</button></div>
   </div>
 </div>
 
@@ -3647,8 +3659,8 @@ function endGame(){
     profile.games++;
     const ladder = G.ctx.type === 'ladder';
     if (!ladder){ if (win === 0) profile.wins++; else if (win === 1) profile.losses++; else profile.draws++; }
-    else if (win === 0){ delta = [14,30,38][difficulty] + Math.min(profile.streak, 5)*2; profile.wins++; profile.streak++; profile.best = Math.max(profile.best, profile.streak); }
-    else if (win === 1){ delta = -Math.min(profile.trophies, [8,18,22][difficulty]); profile.losses++; profile.streak = 0; }
+    else if (win === 0){ G.streakBonus = Math.min(profile.streak, 5)*2; delta = [14,30,38][difficulty] + G.streakBonus; profile.wins++; profile.streak++; profile.best = Math.max(profile.best, profile.streak); }
+    else if (win === 1){ G.streakLost = profile.streak; delta = -Math.min(profile.trophies, [8,18,22][difficulty]); profile.losses++; profile.streak = 0; }
     else profile.draws++;
     const before = ARENAS.filter(arenaUnlocked).length;
     profile.trophies += delta; profile.peak = Math.max(profile.peak || 0, profile.trophies);
@@ -3674,7 +3686,21 @@ function endGame(){
     R.push(`<div class="rr">👑 Crown Chest<b>${SV.crowns}/10</b></div>`);
     R.push(`<div class="rr ${rw.passTierUp ? 'gold' : ''}">🎟️ Season points<b>+${rw.pass}${rw.passTierUp ? ` · tier ${passTier()}!` : ''}</b></div>`);
     for (const q of rw.quests) R.push(`<div class="rr gold">📜 Quest done: ${q}<b>✔</b></div>`);
-    if (profile.streak > 1 && win === 0) R.push(`<div class="rr">🔥 Win streak<b>${profile.streak}</b></div>`);
+    if (rw.firstWin) R.push(`<div class="rr gold">☀️ First win of the day<b>+${rw.firstWin.gold} 🪙 +${rw.firstWin.gems} 💎</b></div>`);
+    if (profile.streak > 1 && win === 0 && ladder){
+      const sg = STREAK_GEMS[profile.streak];
+      if (sg){ SV.gems += sg; save(); }
+      R.push(`<div class="rr ${sg ? 'gold' : ''}">${'🔥'.repeat(Math.min(3, Math.ceil(profile.streak/3)))} Win streak ${profile.streak}<b>${G.streakBonus ? `+${G.streakBonus} 🏆 bonus` : ''}${sg ? ` +${sg} 💎` : ''}</b></div>`);
+      if (sg) G.streakMilestone = profile.streak;
+    }
+    if (G.streakLost >= 3) R.push(`<div class="rr">💔 Your ${G.streakLost}-win streak ended<b>start a new one!</b></div>`);
+    // loss teaser: show what the very next win would pay
+    if (win !== 0){
+      const tease = [];
+      if (['ladder','event'].includes(G.ctx.type) && SV.chests.some(c => !c)) tease.push('a chest');
+      if (firstWinReady()){ const fw = firstWinBonus(); tease.push(`☀️ +${fw.gold} 🪙 +${fw.gems} 💎`); }
+      if (tease.length) R.push(`<div class="rr tease">🎯 Next win earns<b>${tease.join(' · ')}</b></div>`);
+    }
     for (const a of newly) R.push(`<div class="rr gold">${a.icon} New arena<b>${a.name}</b></div>`);
     document.getElementById('endRewards').innerHTML = R.map((h, i) => h.replace('<div class="rr', `<div style="--i:${i}" class="rr`)).join('');
   } else document.getElementById('endRewards').innerHTML = '';
@@ -3684,9 +3710,11 @@ function endGame(){
   setTimeout(()=>sfx(win===0 ? 'win' : win===1 ? 'lose' : 'horn'), 500);
   if (win === 0) setTimeout(() => confetti(90), 700);
   banner(win===0 ? 'Victory!' : win===1 ? 'Defeat' : 'Draw', win===0 ? '#facc15' : win===1 ? '#fca5a5' : '#fff');
+  document.getElementById('rematchBtn').hidden = AUTOPLAY || !G.ctx || !['ladder','event'].includes(G.ctx.type);
   setTimeout(()=>{
     document.getElementById('end').hidden = false;
     if (AUTOPLAY) return;
+    if (G.streakMilestone){ setTimeout(() => { banner(`🔥 ${G.streakMilestone} win streak!`, '#fb923c'); sfx('win', 0.7, 0); confetti(60); }, 900); }
     sfx('stamp', 1, 0);
     // each reward row slides in with its own tick (gold rows ring brighter), then the highlight line lands
     document.querySelectorAll('#endRewards .rr').forEach((row, i) => setTimeout(() => sfx('reveal', row.classList.contains('gold') ? 1.6 : 0.8, 0), 500 + i*110));
@@ -3699,6 +3727,7 @@ function endHighlight(win, b, r){
     const king = towers(0).find(e => e.kind === 'king');
     if (b === 3 && r === 0) return ['💯 Flawless three-crown!', ''];
     if (G.wasBehind) return ['🔥 Comeback win!', ''];
+    if (G.streakMilestone) return [`🔥 ${G.streakMilestone} wins in a row!`, ''];
     if (king && king.hp/king.maxHp < 0.15) return [`😅 Clutch! Your king held on with ${Math.ceil(king.hp)} HP`, ''];
     if (b === 3) return ['👑 Three-crown win!', ''];
     if (G.stats[0].combo >= 5) return [`💥 ${G.stats[0].combo}-kill combo!`, ''];
@@ -3904,6 +3933,7 @@ function randomChestType(){
 function tickTimers(){
   const now = Date.now();
   for (const c of SV.chests) if (c && c.state === 'unlocking' && now >= c.end) c.state = 'ready';
+  SV.firstWin = SV.firstWin || '';
   while (SV.freeReady < 2 && now >= SV.freeNext){ SV.freeReady++; SV.freeNext += FREE_INTERVAL; }
   if (SV.freeReady >= 2) SV.freeNext = Math.max(SV.freeNext, now);
   if (SV.day !== dayKey()) newDay();
@@ -3941,9 +3971,18 @@ function genShop(){
 }
 const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate()-1); return dayKey(d); };
 const giftReady = () => SV.gift.day !== dayKey();
+// chests you could open right now (slots, free chest, crown chest)
+const chestsReady = () => SV.chests.filter(c => c && c.state === 'ready').length + (SV.freeReady ? 1 : 0) + (SV.crowns >= 10 ? 1 : 0);
+const BASE_TITLE = document.title;
+function readyBadge(){ const n = chestsReady(); document.title = n ? `(${n}) 🎁 ${BASE_TITLE}` : BASE_TITLE; }
 tickTimers();
 
 // ---- battle results ----
+// First win of each day pays a bonus; the Battle tab shows it waiting, or counts down to the next one
+const firstWinBonus = () => ({gold: 50 + 25*arenaIdx(), gems: 5});
+const firstWinReady = () => SV.firstWin !== dayKey();
+// Win-streak milestones pay gems once per streak
+const STREAK_GEMS = {3:5, 5:10, 10:25, 15:40, 20:60};
 function awardBattle(win, b, r){
   const a = arenaIdx(), res = {gold:0, xp:0, chest:null, full:false, quests:[]};
   if (win === 0){ res.gold = 15 + 8*a + 3*b; res.xp = 12 + 4*a; }
@@ -3951,6 +3990,10 @@ function awardBattle(win, b, r){
   else { res.gold = 2; res.xp = 4; }
   res.treasure = G.loot && (G.loot.gold || G.loot.gems) ? {gold:G.loot.gold, gems:G.loot.gems} : null;
   if (res.treasure){ res.gold += G.loot.gold; SV.gems += G.loot.gems; }
+  if (win === 0 && SV.firstWin !== dayKey()){
+    SV.firstWin = dayKey(); res.firstWin = firstWinBonus();
+    res.gold += res.firstWin.gold; SV.gems += res.firstWin.gems;
+  }
   SV.gold += res.gold; addXP(res.xp);
   if (win === 0 && (!G.ctx || ['ladder','event'].includes(G.ctx.type))){
     const slot = SV.chests.findIndex(c => !c);
@@ -4000,7 +4043,7 @@ function renderHub(){
   const roadDot = passDot || ROAD.some(m => profile.peak >= m.t && !SV.road.includes(m.t));
   const shopDot = SV.shop.offers.some(o => o.price === 0 && !o.bought) || freeSpin();
   const evDot = (SV.chal && SV.chal.done) || SV.chalFree !== dayKey() || SV.tourDay !== dayKey() || (SV.tour && SV.tour.done);
-  $('hubTabs').innerHTML = [['shop','🛒','Shop',shopDot],['cards','🃏','Cards',cardDot],['battle','⚔️','Battle',false],['adventure','🗺️','Adventure',advDot()],['events','🎪','Events',evDot],['quests','📜','Quests',questDot],['road','🏆','Road',roadDot]]
+  $('hubTabs').innerHTML = [['shop','🛒','Shop',shopDot],['cards','🃏','Cards',cardDot],['battle','⚔️','Battle',chestsReady() > 0],['adventure','🗺️','Adventure',advDot()],['events','🎪','Events',evDot],['quests','📜','Quests',questDot],['road','🏆','Road',roadDot]]
     .map(([k,i,n,d]) => `<button data-tab="${k}" class="${hubTab===k?'on':''}">${dot(d)}<span>${i}</span>${n}</button>`).join('');
   for (const id of ['battle','adventure','cards','events','quests','shop','road']) $('tab-'+id).hidden = hubTab !== id;
   $('hubBody').classList.toggle('sheet', hubTab !== 'battle');
@@ -4031,6 +4074,7 @@ function renderChestArea(){
   setHTML('chestSlots', slotsHTML);
   setHTML('freeRow', `
     <div class="mini" id="freeChest">${chestHTML('free','small')}<div><b>Free Chest</b><br><small>${SV.freeReady ? `${SV.freeReady} ready!` : `Next in ${fmtTime((SV.freeNext-now)/1000)}`}</small></div>${SV.freeReady ? '<b class="open">OPEN</b>' : ''}</div>
+    <div class="mini fw ${firstWinReady() ? 'on' : ''}"><span class="gi">☀️</span><div><b>First win bonus</b><br><small>${firstWinReady() ? `Ready: +${firstWinBonus().gold} 🪙 +${firstWinBonus().gems} 💎` : `Next in ${fmtTime((new Date().setHours(24,0,0,0) - now)/1000)}`}</small></div></div>
     <div class="mini" id="crownChest">${chestHTML('crown','small')}<div><b>Crown Chest</b><br><small>👑 ${SV.crowns}/10</small><div class="cbar"><i style="width:${SV.crowns*10}%"></i></div></div>${SV.crowns >= 10 ? '<b class="open">OPEN</b>' : ''}</div>`);
 }
 // only touch the DOM when content changes, so taps aren't lost to a re-render
@@ -4137,6 +4181,30 @@ function modal(html, mount){
   $('modalBody').querySelectorAll('[data-close]').forEach(b => b.onclick = close);
   if (mount) mount(close);
 }
+// Card level-up: the card slams in, the level number ticks over, each stat counts up, then a power stamp lands
+function levelUpCeremony(k, from, done){
+  const c = CARDS[k], rar = RARITY[c.rarity], to = from + 1, m0 = lvMult(from), m1 = lvMult(to);
+  const base = c.type === 'spell' ? [['Damage', c.spell.dmg], ['Healing', c.spell.heal], ['Damage / s', c.spell.zone && c.spell.zone.dps]]
+    : c.u ? [['Hitpoints', c.u.hp], ['Damage', c.u.dmg], ['Heal / s', c.u.heal && c.u.heal.amt]] : [];
+  const rows = base.filter(([, v]) => v > 0);
+  modal(`<div class="luc" style="--r:${rar.col}">
+    <div class="lucard"><div class="bigicon">${c.icon}</div><b>${c.name}</b></div>
+    <div class="lulv">Level <span id="luFrom">${from}</span></div>
+    <table class="stt lust">${rows.map(([l, v], i) => `<tr style="--i:${i}"><td>${l}</td><td data-a="${Math.round(v*m0)}" data-b="${Math.round(v*m1)}">${Math.round(v*m0)}</td><td class="nx">+${Math.round(v*m1) - Math.round(v*m0)}</td></tr>`).join('')}</table>
+    <div class="lustamp">+${Math.round((m1/m0 - 1)*100)}% power</div>
+    <button class="btn go" data-close>Awesome!</button></div>`, close => {
+      const btn = $('modalBody').querySelector('[data-close]');
+      btn.onclick = () => { close(); done(); };
+      sfx('stamp', 1, 0);
+      setTimeout(() => { const el = $('luFrom'); if (!el) return; el.textContent = to; el.parentElement.classList.add('up'); sfx('crown', 1, 0); }, 450);
+      $('modalBody').querySelectorAll('.lust td[data-a]').forEach((td, i) => setTimeout(() => {
+        const a = +td.dataset.a, b = +td.dataset.b, t0 = performance.now();
+        const tick = () => { const q = Math.min(1, (performance.now() - t0)/500); td.textContent = Math.round(a + (b - a)*q); if (q < 1) requestAnimationFrame(tick); };
+        tick(); sfx('reveal', 1, 0);
+      }, 750 + i*220));
+      setTimeout(() => { sfx('bighit', 1, 0); confetti(40); }, 900 + rows.length*220);
+    });
+}
 function cardModal(k){
   const c = CARDS[k], rar = RARITY[c.rarity], o = owned(k), lv = cardLv(k), m0 = lvMult(lv), m1 = lvMult(lv+1);
   const up = o && lv < MAX_LVL;
@@ -4175,7 +4243,7 @@ function cardModal(k){
     const ub = $('upBtn');
     if (ub) ub.onclick = () => {
       if (SV.gold < cost){ sfx('error'); toast('Not enough gold'); return; }
-      if (doUpgrade(k)){ close(); if (popups.length) flushPopups(); else cardModal(k); }
+      if (doUpgrade(k)){ close(); levelUpCeremony(k, lv, () => { if (popups.length) flushPopups(); else cardModal(k); }); }
     };
     const mb = $('msBtn');
     if (mb) mb.onclick = () => { if (!masteryReady(k)) return; const r = MASTERY[ms(k).tier].r; ms(k).tier++; save(); close(); grantReward(r, () => {}); };
@@ -4327,9 +4395,11 @@ $('tab-road').onclick = ev => {
   toast(m.r.gold ? `+${m.r.gold.toLocaleString()} 🪙` : `+${m.r.gems} 💎`); renderHub();
 };
 setInterval(() => {
-  if ($('menu').hidden || !$('modal').hidden || !$('chestOpen').hidden) return;
+  const readyBefore = chestsReady();
+  if ($('menu').hidden || !$('modal').hidden || !$('chestOpen').hidden){ tickTimers(); readyBadge(); return; }
   const before = JSON.stringify(SV.chests) + SV.freeReady + SV.day;
-  tickTimers();
+  tickTimers(); readyBadge();
+  if (chestsReady() > readyBefore && !document.hidden){ toast('🎁 A chest is ready to open!'); sfx('crown', 0.7, 0); }
   if (JSON.stringify(SV.chests) + SV.freeReady + SV.day !== before){ save(); renderHub(); return; }
   const midnight = new Date(); midnight.setHours(24,0,0,0);
   if (hubTab === 'battle' && (SV.chests.some(c => c && c.state === 'unlocking') || SV.freeReady < 2)) renderChestArea();
@@ -4700,7 +4770,7 @@ function setHudNames(){
   $('nmR').textContent = G.foe.name; $('avR').textContent = G.foe.av;
   $('lvR').textContent = `King Lv ${G.kingLv ? G.kingLv[1] : 1}`;
   $('nmB').textContent = SV.name; $('avB').textContent = SV.avatar;
-  $('lvB').textContent = `King Lv ${G.kingLv ? G.kingLv[0] : 1}`;
+  $('lvB').textContent = `King Lv ${G.kingLv ? G.kingLv[0] : 1}` + (!G.demo && profile.streak >= 2 ? ` · ${profile.streak >= 10 ? '🔥🔥🔥' : profile.streak >= 5 ? '🔥🔥' : '🔥'}${profile.streak}` : '');
 }
 
 // ---- lifetime totals + achievements ----
@@ -5111,6 +5181,12 @@ function start(){
   if (G.mods.list.length) setTimeout(() => toast('🌀 ' + G.mods.list.map(m => `${m.icon} ${m.desc}`).join(' · ')), 3300);
 }
 document.getElementById('startBtn').onclick = ()=>{ matchCfg = null; start(); };
+// Rematch: straight back into the same kind of battle, no menu in between (ladder and events only)
+document.getElementById('rematchBtn').onclick = ()=>{
+  const c = G && G.ctx; if (!c) return;
+  matchCfg = c.type === 'event' ? {type:'event', mode:c.mode} : null;
+  sfx('go'); start();
+};
 document.getElementById('againBtn').onclick = ()=>{ showMenu((G && G.ctx && ['challenge','event','tournament'].includes(G.ctx.type)) ? 'events' : (G && G.ctx && G.ctx.type === 'adventure') ? 'adventure' : 'battle'); };
 
 // ===== Main loop =====
