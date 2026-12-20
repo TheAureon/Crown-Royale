@@ -6,6 +6,8 @@ A real-time lane-battle card game in 3D, rendered with [Three.js](https://threej
 
 Open `index.html` in any modern browser with WebGL. On a laptop or desktop it switches to a widescreen layout automatically: the arena fills the screen and your cards sit in a sidebar. Press **F** (or ⛶) for fullscreen; Settings → Layout can force Phone or Desktop.
 
+On a phone it plays in portrait or landscape. Turned sideways, it switches to a compact layout with the arena on the left and your cards in a narrow sidebar. Notched screens are handled. iPhone Safari has no fullscreen mode for web pages, so use **Share → Add to Home Screen** and launch it from there to play full screen.
+
 - Pick 8 of the 12 cards for your deck, choose a difficulty and press **Battle**.
 - Drag a card onto your (bottom) half of the arena, or tap a card and then tap where to deploy it. On a keyboard, `1`–`4` select cards, `Esc` deselects or pauses, and `F` toggles fullscreen.
 - Mana refills over time. It refills twice as fast in the last minute and three times as fast in overtime.
